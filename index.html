@@ -903,13 +903,26 @@ body.pro:not(.ovm) #toast{background:#fafafa;color:#555;font-weight:400;border-r
 body.pro:not(.ovm) #toast{top:auto;height:auto;width:max-content;max-width:calc(100vw - 40px)}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" id="thc" content="#0f1220">
+<meta name="theme-color" id="thc" content="#2e7d32">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
+<style id="lc-css">
+.t-live{display:none}body[data-tab=live] .t-live{display:block}
+.lc-st{display:flex;align-items:center;gap:8px;font-size:14px;margin-bottom:10px;padding:8px 10px;border-radius:10px;background:#0f1220}
+#lcdot{width:12px;height:12px;border-radius:50%;background:#555;flex:none}
+#lcdot.on{background:#22c55e;box-shadow:0 0 8px #22c55e}
+#lcdot.live{background:#e53935;box-shadow:0 0 8px #e53935}
+.lc-big{width:100%;padding:16px 0;font-size:18px}
+.lc-row{display:flex;gap:8px;margin-bottom:8px}.lc-row>button{flex:1}
+.lc-g4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.lc-g5{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}#lcsp button.on{background:#0E9AA7;color:#fff}
+.lc-z{display:flex;align-items:center;gap:8px}.lc-z button{width:48px;padding:12px 0}
+.lc-z input[type=range]{flex:1;padding:0;accent-color:#ffd400}
+.lc-note{font-size:12px;color:var(--mut);line-height:1.5}
+</style>
 </head>
 <body data-tab="score">
-<script>try{if(localStorage.getItem('pro')=='1')document.body.classList.add('pro')}catch(e){}</script>
-<div id="topbar"><span id="livepill">● LIVE</span><span id="stdot"></span><span id="stsync"></span><span style="flex:1"></span><button id="prob" onclick="setPro(!PRO)"></button><button id="lgb" onclick="setLang(LANG=='bn'?'en':'bn')"></button></div>
+<script>document.body.classList.add('pro')</script>
+<div id="topbar"><span id="livepill">● LIVE</span><span id="stdot"></span><span id="stsync"></span><span style="flex:1"></span><button id="lgb" onclick="setLang(LANG=='bn'?'en':'bn')"></button></div>
 
 <div id="pro">
 <datalist id="prtl"></datalist>
@@ -966,6 +979,7 @@ body.pro:not(.ovm) #toast{top:auto;height:auto;width:max-content;max-width:calc(
  <div class="pbody">
   <div id="pScToss" class="ptoss hide"></div>
   <div class="pcard"><div class="ps-top"><span id="psInn"></span><span class="ps-crr"><small>CRR</small><b id="psCrr"></b></span></div><div class="ps-big"><b id="psScore"></b><small id="psOv"></small></div><div class="ps-ex" id="psExtra"></div></div>
+  <div class="pqk"><button id="pqPC" onclick="togglePC()" data-bn="প্লেয়ার কার্ড" data-en="Player card"></button><button id="pqMS" onclick="toggleSC()" data-bn="ম্যাচ সামারি" data-en="Match summary"></button><button id="pqML" onclick="toggleFX()" data-bn="ম্যাচ লিস্ট" data-en="Match list"></button></div>
   <div class="pcard" id="psBat"></div>
   <div class="pcard"><div class="pov"><span data-bn="এই ওভার:" data-en="This over:"></span><span id="psOver" class="pov"></span></div></div>
   <div class="pcard pchk">
@@ -998,6 +1012,9 @@ body.pro:not(.ovm) #toast{top:auto;height:auto;width:max-content;max-width:calc(
   <div class="pcard"><div class="psr"><span data-bn="ফ্রি হিট" data-en="Free Hit"></span><input type="checkbox" class="psw" id="sFh"></div><div class="psr"><span data-bn="নো বলের রান" data-en="No ball run"></span><input id="sNbr" type="number" inputmode="numeric" min="0" max="9"></div></div>
   <div class="psec"><h4 data-bn="ওয়াইড বল" data-en="Wide Ball"></h4><input type="checkbox" class="psw" id="sWd"></div>
   <div class="pcard"><div class="psr"><span data-bn="রি-বল" data-en="Re-ball"></span><input type="checkbox" class="psw" id="sWdRe"></div><div class="psr"><span data-bn="ওয়াইড বলের রান" data-en="Wide ball run"></span><input id="sWdr" type="number" inputmode="numeric" min="0" max="9"></div></div>
+  <div class="psec"><h4 data-bn="সুপার ওভার (টাই হলে)" data-en="Super Over (if tied)"></h4><input type="checkbox" class="psw" id="sSo"></div>
+  <h4 data-bn="ম্যাচ তথ্য" data-en="Match info"></h4>
+  <div class="pcard"><input id="sVe" autocomplete="off" data-pbn="ভেন্যু" data-pen="Venue"><input id="sTt" autocomplete="off" data-pbn="টুর্নামেন্টের নাম" data-pen="Tournament name"><input id="sSp" autocomplete="off" data-pbn="স্পনসর" data-pen="Sponsor"><input id="sSpl" autocomplete="off" data-pbn="স্পনসর লেবেল (যেমন Presented by)" data-pen="Sponsor label (e.g. Presented by)"></div>
  </div>
  <div class="pfix"><button class="pbtn" onclick="proSetSave()" data-bn="সেটিংস সেভ" data-en="Save settings"></button></div>
 </section>
@@ -1007,13 +1024,14 @@ body.pro:not(.ovm) #toast{top:auto;height:auto;width:max-content;max-width:calc(
  <div class="pbody">
   <div class="pmh" data-bn="লাইভ" data-en="Live"></div>
   <button class="pmi" onclick="proTab('overlay')"><span class="pmic">📺</span><span class="pmt" data-bn="ওভারলে / লাইভ বোর্ড" data-en="Overlay / live boards"></span><span class="pmc">›</span></button>
+  <button class="pmi" onclick="proTab('live')"><span class="pmic">📡</span><span class="pmt" data-bn="লাইভ কন্ট্রোল (ক্যামেরা)" data-en="Live Control (camera)"></span><span class="pmc">›</span></button>
   <div class="pmh" data-bn="ম্যাচ" data-en="Match"></div>
   <button class="pmi" onclick="proGo('hist')"><span class="pmic">📜</span><span class="pmt" data-bn="হিস্টোরি" data-en="History"></span><span class="pmc">›</span></button>
+  <button class="pmi" onclick="showPlayers()"><span class="pmic">👥</span><span class="pmt" data-bn="প্লেয়ার ও ছবি" data-en="Players & photos"></span><span class="pmc">›</span></button>
   <button class="pmi" onclick="proGo('set')"><span class="pmic">⚙️</span><span class="pmt" data-bn="ম্যাচ সেটিংস" data-en="Match settings"></span><span class="pmc">›</span></button>
   <button class="pmi" onclick="proTab('more')"><span class="pmic">⭐</span><span class="pmt" data-bn="Live Settings" data-en="Live Settings"></span><span class="pmc">›</span></button>
   <div class="pmh" data-bn="অ্যাপ" data-en="App"></div>
   <button class="pmi" onclick="setLang(LANG=='bn'?'en':'bn')"><span class="pmic">🌐</span><span class="pmt" data-bn="ভাষা: বাংলা → English" data-en="Language: English → বাংলা"></span><span class="pmc">›</span></button>
-  <button class="pmi" onclick="setPro(false)"><span class="pmic">☀</span><span class="pmt" data-bn="লাইট মোডে যান" data-en="Switch to Light mode"></span><span class="pmc">›</span></button>
  </div>
 </section>
 <!-- LEGACY TAB WRAPPER -->
@@ -1106,6 +1124,7 @@ body.pro:not(.ovm) #toast{top:auto;height:auto;width:max-content;max-width:calc(
 <polygon points="506,466 1033,466 1021,534 488,534" transform="translate(0,12)" fill="#030a22" opacity=".8"/>
 <polygon points="506,466 1033,466 1021,534 488,534" transform="translate(0,9)" fill="#a87500" stroke="#0a1a48" stroke-width="8" stroke-linejoin="miter"/>
 <polygon points="506,466 1033,466 1021,534 488,534" fill="#0a1a48" stroke="#0a1a48" stroke-width="8"/><polygon points="506,466 1033,466 1021,534 488,534" fill="url(#pcy)" stroke="#0a1a48" stroke-width="5" stroke-linejoin="miter"/><polygon points="509,471 1030,471 1028,479 507,479" fill="#fff" opacity=".55"/><polygon points="490,526 1022,526 1021,533 489,533" fill="#b57f00" opacity=".55"/></svg><div class="pcr"><div id="pcc"></div><div id="pcp"></div></div></div><div id="fxd"><div class="fxd-t"><span class="fx-st fx-l"></span><div class="fx-tab" id="fxdt"></div><span class="fx-st fx-r"></span></div><div class="fxd-b"><div id="fxdr"></div></div></div><div id="kod"></div><div id="hld"><div class="hl-l"><span id="hll"></span></div><div class="hl-w"><div class="hl-t" id="hlt"></div></div></div><div id="bcw"><div id="stg">
+  <div id="sb2"><div id="sb2a"></div><div class="s2t"><b id="s2T"></b><span id="s2B"></span></div><i class="s2d"></i><div class="s2b"><div class="s2r"><span id="s2n0"></span><em id="s2r0"></em></div><div class="s2r"><span id="s2n1"></span><em id="s2r1"></em></div></div><div class="s2s"><b id="s2S"></b><span id="s2O"></span></div><i class="s2d"></i><div class="s2w"><div class="s2bw"><span id="s2W"></span><u id="s2N"></u></div><div class="s2c" id="s2C"></div></div></div>
   <div id="bc"><div id="anim"><span></span></div><div id="wbar"></div>
    <div id="top">
     <div class="tab1"><span class="trophy">🏆</span><span class="v" id="oVe"></span><span class="sep">|</span><span class="t" id="oTt"></span><span class="lv">● LIVE</span><span class="fh" id="oFH"></span></div>
@@ -1123,6 +1142,7 @@ body.pro:not(.ovm) #toast{top:auto;height:auto;width:max-content;max-width:calc(
   <button class="g sm" style="width:100%;padding:14px;margin:10px 0" onclick="showOv()">📺 ফুল-স্ক্রিন ওভারলে / Fullscreen overlay</button>
   <div class="bgrid">
    <div class="btile"><div class="bth">🏏 Score Bar</div><button id="barb" onclick="toggleBar()"></button></div>
+   <div class="btile"><div class="bth">🏏 Score Bar 2</div><button id="bar2b" onclick="toggleBar2()"></button></div>
    <div class="btile"><div class="bth">🏆 Tournament & Sponsor</div><button id="tib" onclick="toggleTi()"></button></div>
    <div class="btile"><div class="bth">🏅 Tournament 4-6-W<button class="adjic" onclick="adjPop('tl',true)" aria-label="adjust"><i class="adj"></i></button></div><button id="tlt" onclick="toggleTl()"></button></div>
    <div class="btile"><div class="bth">🖼️ Logo<div style="display:flex;align-items:center;gap:10px"><label class="sw"><input type="checkbox" id="lgb" onchange="toggleLg()"><span></span></label><button class="adjic" onclick="adjPop('lg',true)" aria-label="adjust"><i class="adj"></i></button></div></div></div>
@@ -1210,7 +1230,32 @@ body.pro:not(.ovm) #toast{top:auto;height:auto;width:max-content;max-width:calc(
 
 <div id="scv" style="display:none"><div class="scw"><button id="scx" class="w" onclick="hideCard()">✕</button><div id="scb"></div></div></div>
 
-<nav id="tabbar"><button data-t="score" class="on" onclick="setTab('score')">🏏 স্কোর / Score</button><button data-t="setup" onclick="setTab('setup')">⚙️ সেটআপ / Setup</button><button data-t="overlay" onclick="setTab('overlay')">🔗 ওভারলে / Overlay</button><button data-t="more" onclick="setTab('more')">⭐ Live Settings</button></nav>
+<div class="t-live" id="lcTab">
+  <div class="lcs">
+    <div class="lch">লাইভ / Live</div>
+    <div class="lc-st"><span id="lcdot"></span><span id="lctx">ক্যামেরা ফোনের সাথে যুক্ত নয় / Camera phone not connected</span></div>
+    <div class="lcr"><button onclick="lcSend('live')">Go Live</button><button class="w" onclick="lcSend('endlive')">End</button></div>
+    <div class="lch">বোলিং / Bowling</div>
+    <div class="lcr"><button onclick="lcSend('ballstart')">Bowling</button><button class="w" onclick="lcSend('ballend')">End ball</button></div>
+    <div class="lcl">বল রিপ্লে / Ball replay</div>
+    <div class="lcr"><button onclick="lcBp(0)">Last</button><button onclick="lcBp(1)">Prev</button><button onclick="lcBp(2)">2 ago</button><button onclick="lcBp(3)">3 ago</button></div>
+    <div class="lc-note">বোলার দৌড় শুরু করলে Bowling, বল শেষে End ball চাপুন। ২৫ সেকেন্ডে নিজে থামে। / Press Bowling when the bowler starts, End ball when the ball is over.</div>
+    <div class="lch">রিপ্লে / Replay</div>
+    <div class="lcr"><button onclick="lcRp(5)">5s</button><button onclick="lcRp(10)">10s</button><button onclick="lcRp(20)">20s</button><button onclick="lcRp(30)">30s</button></div>
+    <div class="lcl">স্পিড / Speed</div>
+    <div class="lcr" id="lcsp"><button class="on" onclick="lcSpd(100)">100%</button><button onclick="lcSpd(50)">50%</button><button onclick="lcSpd(40)">40%</button><button onclick="lcSpd(30)">30%</button><button onclick="lcSpd(20)">20%</button></div>
+    <div class="lcr"><button class="w" onclick="lcSend('replaystop')">Stop replay</button></div>
+    <div class="lch">ক্যামেরা / Camera</div>
+    <div class="lcr"><button onclick="lcSend('camera')">Camera</button><button onclick="lcSend('mic')">Mic</button><button onclick="lcSend('quality')">Quality</button></div>
+    <div class="lcl">Zoom <b id="lczv">1.0x</b></div>
+    <div class="lc-z"><button onclick="lcStep(-2)">−</button><input id="lcz" type="range" min="0" max="40" value="0" oninput="lcZoom(this.value,false)" onchange="lcZoom(this.value,true)"><button onclick="lcStep(2)">+</button></div>
+    <div class="lch">ফিল্টার / Filter</div>
+    <div class="lcr"><button onclick="lcSend('filter','reset')">Reset</button><button onclick="lcSend('filter','vivid')">Vivid</button><button onclick="lcSend('filter','punch')">Punch</button></div>
+    <div class="lc-note lcn2">ক্যামেরা ফোনের অ্যাপের Overlay link বক্সে Overlay ট্যাবের লিংক (view=overlay&amp;db=…&amp;m=…) বসান। / Paste the Overlay link into the camera app's Overlay link box.</div>
+  </div>
+</div>
+
+<nav id="tabbar"><button data-t="score" class="on" onclick="setTab('score')">🏏 স্কোর / Score</button><button data-t="setup" onclick="setTab('setup')">⚙️ সেটআপ / Setup</button><button data-t="overlay" onclick="setTab('overlay')">🔗 ওভারলে / Overlay</button><button data-t="more" onclick="setTab('more')">⭐ Live Settings</button><button data-t="live" onclick="setTab('live')">📡 Live</button></nav>
 
 <div id="lock"><div class="dbox"><h3 id="lt"></h3>
 <label id="lul"></label><input id="lu" autocomplete="username" autocapitalize="off" style="margin-bottom:10px">
@@ -1637,10 +1682,10 @@ body[data-pre="1"] #pv-score .pnum,body[data-pre="1"] #pv-score .pchk,body[data-
  <button class="hlp-ok" onclick="hlPop(false)">Done</button>
 </div></div>
 <style>
-body .btile button#barb,body .btile button#hlb{position:relative;flex:none;width:50px!important;min-width:50px;height:28px;min-height:28px!important;padding:0!important;border:0!important;border-radius:14px!important;font-size:0!important;color:transparent!important;background:#b7beb9!important;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)!important;transition:background-color .2s}
-body .btile button#barb::after,body .btile button#hlb::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.4);transition:transform .2s}
-body .btile button#barb.on,body .btile button#hlb.on{background:#2e7d32!important}
-body .btile button#barb.on::after,body .btile button#hlb.on::after{transform:translateX(22px)}
+body .btile button#barb,body .btile button#hlb,body .btile button#bar2b{position:relative;flex:none;width:50px!important;min-width:50px;height:28px;min-height:28px!important;padding:0!important;border:0!important;border-radius:14px!important;font-size:0!important;color:transparent!important;background:#b7beb9!important;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)!important;transition:background-color .2s}
+body .btile button#barb::after,body .btile button#hlb::after,body .btile button#bar2b::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.4);transition:transform .2s}
+body .btile button#barb.on,body .btile button#hlb.on,body .btile button#bar2b.on{background:#2e7d32!important}
+body .btile button#barb.on::after,body .btile button#hlb.on::after,body .btile button#bar2b.on::after{transform:translateX(22px)}
 #hll{min-width:4.6em;text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap}
 #scb .tgr{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:2px 0 10px}
 #scb button.tgs{position:relative;flex:none;width:50px!important;min-width:50px;height:28px;min-height:28px!important;padding:0!important;border:0!important;border-radius:14px!important;font-size:0!important;color:transparent!important;background:#b7beb9!important;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)!important;transition:background-color .2s}
@@ -2019,7 +2064,7 @@ function saveEdit(){
   S.t=[g('e_t0')||S.t[0],g('e_t1')||S.t[1]];S.ve=g('e_ve');S.tt=g('e_tt');S.sp=g('e_sp');S.spl=g('e_spl').trim().slice(0,30);S.sor=g('e_sor')!='0';S.fhr=g('e_fh')!='0';if(!S.fhr)S.fh=false;
   {const pl=parseInt(g('e_pl'),10),nbr=parseInt(g('e_nbrun'),10),wdr=parseInt(g('e_wdrun'),10),okp=pl>=2&&pl<=30;
    if(okp)S.pl=pl;
-   PRS={pl:okp?pl:PRS.pl,nb:g('e_nb')!='0',nbRe:true,fh:g('e_fh')!='0',nbr:nbr>=0?nbr:1,wd:g('e_wd')!='0',wdRe:g('e_wdre')=='1',wdr:wdr>=0?wdr:1};
+   PRS={sor:g('e_sor')!='0',ve:PRS.ve,tt:PRS.tt,sp:PRS.sp,spl:PRS.spl,pl:okp?pl:PRS.pl,nb:g('e_nb')!='0',nbRe:true,fh:g('e_fh')!='0',nbr:nbr>=0?nbr:1,wd:g('e_wd')!='0',wdRe:g('e_wdre')=='1',wdr:wdr>=0?wdr:1};
    try{localStorage.setItem('prs',JSON.stringify(PRS))}catch(e){}EDD=false}S.ov=n('e_ov')||S.ov;
   S.runs=n('e_ru');S.w=Math.min(WK(S),n('e_wk'));S.balls=po(g('e_ba'));
   if(S.first)S.first.runs=n('e_fr');
@@ -2066,7 +2111,7 @@ function winOf(M){
   const oi=(M.so||0)%2?1-w:w;return oi?'b':'a';
 }
 function render(){
-  koUI();renderKO();if(!OVM)koTogUI();renderCB();renderPC();renderTsb();renderTl();renderHL();renderFx();renderVib();renderTop();renderKill();fxUI();try{const _a=$('sPC'),_b=$('sMS'),_c=$('sML');if(_a)_a.classList.toggle('on',!!PC.on);if(_b)_b.classList.toggle('on',!!(S&&S.showSC));if(_c)_c.classList.toggle('on',!!FXSHOW)}catch(e){}
+  koUI();renderKO();if(!OVM)koTogUI();renderCB();renderPC();renderTsb();renderTl();renderHL();renderFx();renderVib();renderTop();renderKill();fxUI();try{const _a=$('sPC'),_b=$('sMS'),_c=$('sML');if(_a)_a.classList.toggle('on',!!PC.on);if(_b)_b.classList.toggle('on',!!(S&&S.showSC));if(_c)_c.classList.toggle('on',!!FXSHOW);[['pqPC',!!PC.on],['pqMS',!!(S&&S.showSC)],['pqML',!!FXSHOW]].forEach(x=>{const e=$(x[0]);if(e)e.classList.toggle('on',x[1])})}catch(e){}
   {const e=$('scm');if(e&&e.value!==SCM&&document.activeElement!==e)e.value=SCM}
   if(!OVM)syncPanelUI();
   $('lbn').classList.toggle('on',LANG=='bn');$('len').classList.toggle('on',LANG=='en');
@@ -2114,7 +2159,29 @@ function render(){
      if(nm){$('oCl').textContent=L('দরকার','NEED');$('oCr').textContent=need;$('oPs').textContent=L(left+' বল থেকে','from '+left+' balls')}
    }
    g5.classList.toggle('need',nm)}
+  try{renderSb2()}catch(e){}
   fit();
+}
+
+function renderSb2(){
+  if(!S||!$('sb2'))return;
+  const set=(id,v)=>{const e=$(id);if(e&&e.textContent!==v)e.textContent=v};
+  const html=(id,h)=>{const e=$(id);if(e&&e._h!==h){e.innerHTML=h;e._h=h}};
+  const b=B(),st=S.st,od=[0,1].sort((i,j)=>(S.bat[i].ord||i+1)-(S.bat[j].ord||j+1));
+  set('s2T',S.t[S.inn]);set('s2B',S.t[1-S.inn]);
+  od.forEach((i,k)=>{const x=S.bat[i];set('s2n'+k,x.n+(i==st?'*':''));html('s2r'+k,x.r+' <small>('+x.b+')</small>')});
+  set('s2S',S.runs+'/'+S.w);set('s2O','('+ovs(S.balls)+')');
+  const done=!!(S.fin&&S.first);
+  let tag='';
+  if(done){set('s2W',result());html('s2C','')}
+  else{
+    set('s2W',L('বোলার','Bowler')+': '+S.bn);
+    html('s2C',S.tb.slice(-12).map(x=>{const l=String(x.l),c=x.c||'';return l==='0'?'<i class="d"></i>':'<i class="'+(c=='x'?'x':(c=='f'||c=='s')?'f':'')+'">'+esc(l)+'</i>'}).join(''));
+    if(S.fh)tag=L('ফ্রি হিট','FREE HIT');
+    else if(S.inn==1&&S.first){const need=S.first.runs+1-S.runs,left=S.ov*6-S.balls;if(need>0)tag=L('দরকার '+need+' / '+left+' বল','NEED '+need+' OFF '+left)}
+  }
+  set('s2N',tag);
+  const w=$('sb2');w.classList.toggle('done',done);
 }
 
 
@@ -2169,6 +2236,7 @@ function playEv(e){
   else{const v=e.v;c=v==6?'ev-s':v==4?'ev-f':'ev-r';
     t=v==6?L('ছক্কা!','SIX!'):v==4?L('চার!','FOUR!'):L(v+' রান',v+(v==1?' RUN':' RUNS'))}
   a.className='';void a.offsetWidth;a.firstChild.textContent=t;a.className='show '+c;clearTimeout(a._t);a._t=setTimeout(()=>{a.className=''},2100);
+  try{const s=$('sb2a');if(s){s.className='';void s.offsetWidth;s.textContent=t;s.className='show '+c;clearTimeout(s._t);s._t=setTimeout(()=>{s.className=''},2100)}}catch(x){}
   if(e.k=='W'){const b=$('bc');b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');clearTimeout(b._t);b._t=setTimeout(()=>b.classList.remove('shake'),800)}
 }
 
@@ -2894,9 +2962,9 @@ function setTab(t){
 }
 let PRS={pl:11,nb:true,nbr:1,nbRe:true,fh:true,wd:true,wdr:1,wdRe:true};try{PRS=Object.assign(PRS,JSON.parse(localStorage.getItem('prs')))}catch(e){}
 PRS.nbRe=true;
-let PRO=false;try{PRO=localStorage.getItem('pro')=='1'}catch(e){}
+let PRO=true;
 function applyPro(){try{document.body.classList.toggle('pro',PRO);const b=document.getElementById('prob');if(b)b.textContent=PRO?'☀ LIGHT':'⭐ PRO';const m=document.getElementById('thc');if(m)m.setAttribute('content',PRO?'#2e7d32':'#0f1220')}catch(e){}}
-function setPro(v){PRO=!!v;try{localStorage.setItem('pro',PRO?'1':'0')}catch(e){}applyPro()}
+function setPro(v){PRO=true;applyPro()}
 function renderTop(){
   applyPro();
   const b=$('lgb');if(b)b.textContent=LANG=='bn'?'EN':'BN';
@@ -3356,8 +3424,8 @@ function swapTeams(){
   snap();const a=S.t[0];S.t[0]=S.t[1];S.t[1]=a;save();render();toast('⇄ '+L('ব্যাটিং ও বোলিং টিম বদল হয়েছে','Batting & bowling teams swapped'));
 }
 /* ===== score bar ON/OFF + headline (শিরোনাম) ticker ===== */
-let SBAR=true,SBARd=true,HDL={on:false,t:'',lb:'শিরোনামঃ',lc:'#0b1230',lbg:'#ffffff',tc:'#ffffff',bg:'#0a2266',sp:2},HDLd=null;
-try{SBAR=localStorage.getItem('bar')!=='0'}catch(e){}
+let SBS=1,SBSd=1,SBAR=true,SBARd=true,HDL={on:false,t:'',lb:'শিরোনামঃ',lc:'#0b1230',lbg:'#ffffff',tc:'#ffffff',bg:'#0a2266',sp:2},HDLd=null;
+try{SBAR=localStorage.getItem('bar')!=='0';SBS=localStorage.getItem('bars')==='2'?2:1}catch(e){}
 let TLON=true,TLd=null,TLC={k:'',map:{}},msT=null;try{TLON=localStorage.getItem('tl')!=='0'}catch(e){}
 const cleanLGP=p=>{const f=(v,d,m)=>{v=Number(v);return isFinite(v)&&v>=0&&v<=m?v:d};return{x:f(p&&p.x,44,800),y:f(p&&p.y,36,450)}};
 let LGP=cleanLGP(null),LGPd=cleanLGP(null);try{LGP=cleanLGP(JSON.parse(localStorage.getItem('lgp')))}catch(e){}
@@ -3457,6 +3525,7 @@ function toggleTi(){TINFO=!TINFO;try{localStorage.setItem('ti',TINFO?'1':'0')}ca
 function toggleLg(){LGON=!LGON;try{localStorage.setItem('lgo',LGON?'1':'0')}catch(e){}renderHL();hlSend();toast('🖼️ '+L('লোগো ','Logo ')+(LGON?'ON':'OFF'))}
 function setLgPos(a,v){if(a=='r')LGP={x:44,y:36};else LGP[a]=Math.max(0,Math.min(a=='x'?800:450,Number(v)||0));try{localStorage.setItem('lgp',JSON.stringify(LGP))}catch(e){}renderHL();hlSend()}
 function toggleLgAn(){LGAN=!LGAN;try{localStorage.setItem('lga',LGAN?'1':'0')}catch(e){}renderHL();hlSend();toast('✨ '+L('লোগো অ্যানিমেশন ','Logo animation ')+(LGAN?'ON':'OFF'))}
+function toggleBar2(){SBS=SBS==2?1:2;if(SBS==2)SBAR=true;try{localStorage.setItem('bars',String(SBS));localStorage.setItem('bar',SBAR?'1':'0')}catch(e){}renderHL();hlSend();toast('📺 '+L('স্কোর বার ২ ','Score bar 2 ')+(SBS==2?'ON':'OFF'))}
 function toggleBar(){SBAR=!SBAR;try{localStorage.setItem('bar',SBAR?'1':'0')}catch(e){}renderHL();hlSend();toast('📺 '+L('স্কোর বার ','Score bar ')+(SBAR?'ON':'OFF'))}
 function buildHL(c){
   const d=$('hld'),tr=$('hlt'),w=tr.parentNode;
@@ -3471,7 +3540,7 @@ function buildHL(c){
 function renderHL(){
   const d=$('hld');if(!d)return;
   const c=OVM?HDLd:hlp(),bar=OVM?SBARd:SBAR;
-  document.body.classList.toggle('nobar',!bar);
+  document.body.classList.toggle('nobar',!bar);document.body.classList.toggle('sbs2',(OVM?SBSd:SBS)==2);
   document.body.classList.toggle('noti',!(OVM?TINFOd:TINFO));
   {const lg=$('ovlogo');if(lg){lg.classList.toggle('on',!!(OVM?LGOd:LGON));lg.classList.toggle('an',!!(OVM?LGAd:LGAN));lg.style.setProperty('--lz',String((PZ.lg||100)/100));{const p=OVM?LGPd:LGP;lg.style.setProperty('--lx',String(p.x));lg.style.setProperty('--ly',String(p.y))}const sh=lg.querySelector('.lgsh'),im=$('ovlogoi');if(sh&&im&&!sh._m){sh._m=1;const u='url("'+im.src+'")';sh.style.webkitMaskImage=u;sh.style.maskImage=u}}}
   document.body.classList.toggle('hl-on',!!c);
@@ -3484,6 +3553,7 @@ function renderHL(){
     {const lb=$('lgb');if(lb)lb.checked=LGON;const la=$('lga');if(la)la.checked=LGAN;[['x','lgx','lgxv'],['y','lgy','lgyv']].forEach(([k,i,t])=>{const e=$(i);if(e&&document.activeElement!==e)e.value=LGP[k];const v=$(t);if(v)v.textContent=LGP[k]})}
     {const tl=$('tlt');if(tl){tl.textContent=(TLON?'ON':'OFF');tl.classList.toggle('on',TLON)}}
     if(b){b.textContent='📺 '+L('স্কোর বার','Score bar')+': '+(SBAR?'ON':'OFF');b.classList.toggle('on',SBAR)}
+    {const b2=$('bar2b');if(b2){b2.textContent='📺 '+L('স্কোর বার ২','Score bar 2')+': '+(SBS==2?'ON':'OFF');b2.classList.toggle('on',SBS==2)}}
     if(h){h.textContent='📰 '+L('শিরোনাম বার','Headline bar')+': '+(HDL.on?'ON':'OFF');h.classList.toggle('on',HDL.on)}}
 }
 hlFill();
@@ -3493,7 +3563,7 @@ let CFG={db:'',m:'match1'};try{CFG=Object.assign(CFG,JSON.parse(localStorage.get
 const FB_DEFAULT={db:'https://cricket-scorer-8de5d-default-rtdb.firebaseio.com/',key:'AIzaSyBokY91EEekNtjEdyKoUfb7TNs1HBMuY74',m:'match1'};
 if(!CFG.db&&FB_DEFAULT.db){CFG.db=FB_DEFAULT.db;CFG.key=FB_DEFAULT.key||'';CFG.m=FB_DEFAULT.m||'match1';try{localStorage.setItem('cfg',JSON.stringify(CFG))}catch(e){}}
 let pt=null;
-function pack(){const b=B();return{t:S.t,ve:S.ve,tt:S.tt,sp:S.sp,ov:S.ov,inn:S.inn,runs:S.runs,w:S.w,balls:S.balls,tb:S.tb,fr:S.first?S.first.runs:-1,bat:S.bat,st:S.st,bn:S.bn,bs:b,fh:S.fh?1:0,so:S.so||0,fin:S.fin?1:0,spl:S.spl||'',cb:cbp(),pc:pcp(),fx:fxp(),ko:kop(),hl:hlp(),bar:SBAR?1:0,ti:TINFO?1:0,lgo:LGON?1:0,lga:LGAN?1:0,lgp:LGP,ms:msp(),pr:S.pr||0,pb:S.pb||0,sc:S.showSC?scPack():null,ev:S.ev||null,pz:PZ,lang:LANG,tsb:tsbp(),ts:Date.now()}}
+function pack(){const b=B();return{t:S.t,ve:S.ve,tt:S.tt,sp:S.sp,ov:S.ov,inn:S.inn,runs:S.runs,w:S.w,balls:S.balls,tb:S.tb,fr:S.first?S.first.runs:-1,bat:S.bat,st:S.st,bn:S.bn,bs:b,fh:S.fh?1:0,so:S.so||0,fin:S.fin?1:0,spl:S.spl||'',cb:cbp(),pc:pcp(),fx:fxp(),ko:kop(),hl:hlp(),bar:SBAR?1:0,ti:TINFO?1:0,lgo:LGON?1:0,lga:LGAN?1:0,lgp:LGP,sbs:SBS,ms:msp(),pr:S.pr||0,pb:S.pb||0,sc:S.showSC?scPack():null,ev:S.ev||null,pz:PZ,lang:LANG,tsb:tsbp(),ts:Date.now()}}
 const N=v=>Number(v)||0,Sx=v=>String(v==null?'':v);
 function unpack(o){
   const bs=o.bs||{},t=o.t||[];
@@ -3517,7 +3587,7 @@ function push(){
     const t=await token();
     const au=t?'?auth='+encodeURIComponent(t):'';
     /* no running match on THIS device: only write the board keys one by one, so the live match data (team names, score) saved by the scorer's phone is never wiped */
-    const job=S?fetch(furl()+au,{method:'PUT',body:JSON.stringify(pack())}).then(r=>{if(!r.ok)throw 0}):Promise.all(Object.entries({lang:LANG,ts:Date.now(),pz:PZ,cb:cbp(),pc:pcp(),fx:fxp(),ko:kop(),hl:hlp(),bar:SBAR?1:0,ti:TINFO?1:0,lgo:LGON?1:0,lga:LGAN?1:0,lgp:LGP}).map(([k,v])=>fetch(CFG.db+'/matches/'+CFG.m+'/'+k+'.json'+au,{method:'PUT',body:JSON.stringify(v==null?null:v)}).then(r=>{if(!r.ok)throw 0})));
+    const job=S?fetch(furl()+au,{method:'PUT',body:JSON.stringify(pack())}).then(r=>{if(!r.ok)throw 0}):Promise.all(Object.entries({lang:LANG,ts:Date.now(),pz:PZ,cb:cbp(),pc:pcp(),fx:fxp(),ko:kop(),hl:hlp(),bar:SBAR?1:0,ti:TINFO?1:0,lgo:LGON?1:0,lga:LGAN?1:0,lgp:LGP,sbs:SBS}).map(([k,v])=>fetch(CFG.db+'/matches/'+CFG.m+'/'+k+'.json'+au,{method:'PUT',body:JSON.stringify(v==null?null:v)}).then(r=>{if(!r.ok)throw 0})));
     job.then(()=>syn(true)).catch(()=>syn(false))},300);
 }
 let lastEv=null;
@@ -3527,7 +3597,7 @@ function poll(){
     CBd=o&&o.cb?{t:Sx(o.cb.t).slice(0,80),x:Sx(o.cb.x).slice(0,1500),i:Sx(o.cb.i).slice(0,300),pv:N(o.cb.pv),p2v:N(o.cb.p2v)}:null;cbImgLoad(o&&o.cb);
     PCd=o&&o.pc?cleanPC(o.pc):null;
     FXd=o&&o.fx?cleanFX(o.fx):null;
-    KOd=o&&o.ko?cleanKO(o.ko):null;HDLd=o&&o.hl?cleanHL(o.hl):null;SBARd=!(o&&(o.bar===0||o.bar===false));TINFOd=!(o&&(o.ti===0||o.ti===false));LGOd=!(o&&(o.lgo===0||o.lgo===false));LGAd=!(o&&(o.lga===0||o.lga===false));LGPd=cleanLGP(o&&o.lgp);TLd=cleanTL(o&&o.ms);
+    KOd=o&&o.ko?cleanKO(o.ko):null;HDLd=o&&o.hl?cleanHL(o.hl):null;SBARd=!(o&&(o.bar===0||o.bar===false));SBSd=(o&&+o.sbs===2)?2:1;TINFOd=!(o&&(o.ti===0||o.ti===false));LGOd=!(o&&(o.lgo===0||o.lgo===false));LGAd=!(o&&(o.lga===0||o.lga===false));LGPd=cleanLGP(o&&o.lgp);TLd=cleanTL(o&&o.ms);
     $('bcw').style.visibility=(o&&o.t)?'visible':'hidden';
     if(!(o&&o.t)){setPanel($('lsc'),false);if(o&&o.lang)LANG=o.lang=='en'?'en':'bn';renderCB();renderPC();renderFx();renderKO();renderHL()}
     if(o&&o.t){LANG=o.lang=='en'?'en':'bn';S=unpack(o);SCL=o.sc?(o.sc.inns||[]).slice(0,2).map(c=>({team:Sx(c.team),runs:N(c.runs),w:N(c.w),balls:N(c.balls),outs:(c.outs||[]).map(x=>({n:Sx(x.n),r:N(x.r),b:N(x.b),f:N(x.f),s:N(x.s),ord:N(x.ord),how:Sx(x.how),bw:Sx(x.bw)})),bat:(c.bat||[]).map(x=>({n:Sx(x.n),r:N(x.r),b:N(x.b),f:N(x.f),s:N(x.s),ord:N(x.ord)})),bw:(c.bws||[]).reduce((a,b)=>{a[Sx(b.n)]={r:N(b.r),w:N(b.w),b:N(b.b),m:N(b.m)};return a},{})})):[];SCRES=Sx(o.sc&&o.sc.res);render();
@@ -3570,7 +3640,7 @@ addEventListener('resize',fit);addEventListener('resize',()=>{['lsc','fxd'].forE
 /* ===== cloud backup / restore (phone handoff) =====
    Everything the app keeps in this phone's localStorage is copied to Firebase at /backup/<match code>/ (separate from /matches, so the overlay never downloads it).
    A new phone: open the setup link -> Firebase sign-in -> "load from cloud". Raw strings are stored, so player names with . $ # etc. never break Firebase keys. */
-const BKK=['cs2','pl','tn','fx','hist','ml','pcx','cb','pc','hl','pz','ah','scm','kod','fxs','bar','ti','tl','lgo','lga','lgp','lg','vib','prt','prs'];
+const BKK=['cs2','pl','tn','fx','hist','ml','pcx','cb','pc','hl','pz','ah','scm','kod','fxs','bar','bars','ti','tl','lgo','lga','lgp','lg','vib','prt','prs'];
 let DV='';try{DV=localStorage.getItem('dvid')||'';if(!DV){DV=Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem('dvid',DV)}}catch(e){DV='x'+Date.now()}
 let bkt=null,BKHOLD=false,BKCHK=false,BKBUSY=false,BKLAST={};
 const bkOn=()=>{try{return localStorage.getItem('bkon')==='1'}catch(e){return false}};
@@ -3604,7 +3674,7 @@ function lsReload(){
   const a=J('ah',null);AHS=a?{fx:Number(a.fx)||0,pc:Number(a.pc)||0,cb:Number(a.cb)||0,tl:Number(a.tl)||0}:{fx:0,pc:0,cb:0,tl:0};
   CB=Object.assign(CB,J('cb',{}));PC=Object.assign(PC,J('pc',{}));ML=Object.assign(ML,J('ml',{}));PCX=Object.assign(PCX,J('pcx',{}));HDL=Object.assign(HDL,J('hl',{}));
   TN=J('tn',[]);if(!Array.isArray(TN))TN=[];FX=J('fx',[]);if(!Array.isArray(FX))FX=[];
-  FXSHOW=g('fxs')==='1';KOD=g('kod')||'';SBAR=g('bar')!=='0';TINFO=g('ti')!=='0';LGON=g('lgo')!=='0';LGAN=g('lga')!=='0';LGP=cleanLGP(J('lgp',null));TLON=g('tl')!=='0';VIB=g('vib')!=='0';
+  FXSHOW=g('fxs')==='1';KOD=g('kod')||'';SBAR=g('bar')!=='0';SBS=g('bars')==='2'?2:1;TINFO=g('ti')!=='0';LGON=g('lgo')!=='0';LGAN=g('lga')!=='0';LGP=cleanLGP(J('lgp',null));TLON=g('tl')!=='0';VIB=g('vib')!=='0';
   S=null;H=[];load();if(S)S.pa=null;
 }
 function bkUIRefresh(had){
@@ -3788,6 +3858,7 @@ function proGo(v,back){
   PV=v;document.body.setAttribute('data-pv',v);
   if(v!='tab')document.body.classList.remove('edm');
   if(v!='tmd'&&(TNV||TNC)){TNV=null;TNC=false;FXV=null;document.body.removeAttribute('data-tnm');document.body.removeAttribute('data-tnk');try{koUI(true);fxUI()}catch(e){}}
+  if(v!='tab'&&document.body.getAttribute('data-tab')=='live')setTab(S?'score':'setup');
   if(v=='set')proSetFill();
   scrTop();proRender();
 }
@@ -3803,7 +3874,7 @@ function proEdit(){
 }
 function proTab(t){
   document.body.classList.remove('edm');
-  setTab(t);const n={overlay:['ওভারলে','Overlay'],more:['আরও','More'],setup:['সেটআপ','Setup']}[t]||['',''];
+  setTab(t);const n={overlay:['ওভারলে','Overlay'],more:['আরও','More'],setup:['সেটআপ','Setup'],live:['লাইভ কন্ট্রোল','Live Control']}[t]||['',''];
   $('pTabT').textContent=pT(n[0],n[1]);proGo('tab');
 }
 function proScoreBack(){
@@ -4044,6 +4115,7 @@ async function proStart(){
   const toss=+((document.querySelector('input[name=ptoss]:checked')||{}).value||0),opt=+((document.querySelector('input[name=popt]:checked')||{}).value||0);
   const hostBats=(toss==0)==(opt==0);
   $('t1').value=hostBats?h:v;$('t2').value=hostBats?v:h;$('ovn').value=ov;$('fhr').value=PRS.fh===false?'0':'1';
+  $('sor').value=PRS.sor===false?'0':'1';$('ve').value=PRS.ve||'';$('sp').value=PRS.sp||'';$('spl').value=PRS.spl||'';$('tt').value=PRS.tt||'';
   proTeamAdd(h);proTeamAdd(v);
   {const tn=proTnCur();
    if(tn&&!tn.ko){const have=x=>(tn.teams||[]).some(n=>String(n).trim().toLowerCase()==x.toLowerCase());let ch=false;[h,v].forEach(x=>{if(!have(x)&&(tn.teams||[]).length<24){tn.teams=(tn.teams||[]).concat(x);ch=true}});if(ch)storeTN()}
@@ -4055,14 +4127,18 @@ async function proStart(){
 function proSetFill(){
   $('sPl').value=PRS.pl;$('sNb').checked=!!PRS.nb;$('sFh').checked=PRS.fh!==false;$('sNbr').value=PRS.nbr;
   $('sWd').checked=!!PRS.wd;$('sWdRe').checked=!!PRS.wdRe;$('sWdr').value=PRS.wdr;
+  {const M=(S&&!S.fin)?S:null;
+   $('sSo').checked=M?M.sor!==false:PRS.sor!==false;
+   $('sVe').value=M?(M.ve||''):(PRS.ve||'');$('sTt').value=M?(M.tt||''):(PRS.tt||'');
+   $('sSp').value=M?(M.sp||''):(PRS.sp||'');$('sSpl').value=M?(M.spl||''):(PRS.spl||'')}
 }
 function proSetSave(){
   const pl=parseInt($('sPl').value,10),nbr=parseInt($('sNbr').value,10),wdr=parseInt($('sWdr').value,10);
   if(!(pl>=2&&pl<=30)){toast(pT('প্রতি দলে ২–৩০ জন দিন','Players per team: 2–30'));return}
-  PRS={pl:pl,nb:$('sNb').checked,nbRe:true,fh:$('sFh').checked,nbr:nbr>=0?nbr:1,wd:$('sWd').checked,wdRe:$('sWdRe').checked,wdr:wdr>=0?wdr:1};
+  PRS={pl:pl,nb:$('sNb').checked,nbRe:true,fh:$('sFh').checked,nbr:nbr>=0?nbr:1,wd:$('sWd').checked,wdRe:$('sWdRe').checked,wdr:wdr>=0?wdr:1,sor:$('sSo').checked,ve:$('sVe').value.trim().slice(0,60),tt:$('sTt').value.trim().slice(0,80),sp:$('sSp').value.trim().slice(0,60),spl:$('sSpl').value.trim().slice(0,30)};
   try{localStorage.setItem('prs',JSON.stringify(PRS))}catch(e){}
   if(S&&S.inn==0&&S.balls==0&&!S.fin){S.pl=pl;save()}
-  if(S&&!S.fin){S.fhr=PRS.fh!==false;if(!S.fhr)S.fh=false;save()}
+  if(S&&!S.fin){S.fhr=PRS.fh!==false;if(!S.fhr)S.fh=false;S.sor=PRS.sor!==false;S.ve=PRS.ve;S.tt=PRS.tt;S.sp=PRS.sp;S.spl=PRS.spl;save();render()}
   toast(pT('সেটিংস সেভ হয়েছে','Settings saved'));
   proBack();
 }
@@ -4394,5 +4470,105 @@ proTeamDL();
 if(PRO&&!OVM)proMode();
 
 </script>
+<script id="lc-js">
+(function(){
+ if(typeof OVM==='undefined'||OVM)return;
+ var url=function(p,extra){return CFG.db+'/ctl/'+CFG.m+'/'+p+'.json'+(extra||'')};
+ /* every button press becomes ONE new entry (POST), so quick presses never overwrite each other */
+ window.lcSend=async function(n,a){
+  if(!CFG.db){toast('⚠️ Firebase URL দিন / set Firebase URL');return}
+  var t=null;try{t=await token()}catch(e){}
+  var au=t?'?auth='+encodeURIComponent(t):'';
+  try{
+   var r=await fetch(url('q',au),{method:'POST',body:JSON.stringify({n:String(n),a:String(a==null?'':a),t:Date.now()})});
+   if(!r.ok)throw 0;toast('✅ '+n+(a!=null&&a!==''?' '+a:''));
+  }catch(e){toast('⚠️ পাঠানো যায়নি / Not sent (Firebase rules?)')}
+ };
+ var spd=100;
+ window.lcSpd=function(v){spd=v;var b=document.querySelectorAll('#lcsp button');for(var i=0;i<b.length;i++)b[i].classList.toggle('on',b[i].textContent===v+'%')};
+ window.lcRp=function(n){lcSend('replay',n+'@'+spd)};
+ window.lcBp=function(i){lcSend('ballplay',i+'@'+spd)};
+ var zt=0,zl=0;
+ window.lcZoom=function(v,final){
+  document.getElementById('lczv').textContent=(1+v/10).toFixed(1)+'x';
+  var now=Date.now();
+  if(final||now-zl>300){zl=now;lcSend('zoom',v)}
+ };
+ window.lcStep=function(d){var e=document.getElementById('lcz');e.value=Math.max(0,Math.min(40,(+e.value)+d));lcZoom(e.value,true)};
+ /* status coming back from the camera phone */
+ var lastC=null,lastChange=0;
+ function render(s){
+  var dot=document.getElementById('lcdot'),tx=document.getElementById('lctx');if(!dot)return;
+  if(s&&s.c!==lastC){lastC=s.c;lastChange=Date.now()}
+  var on=s&&(Date.now()-lastChange<12000);
+  if(!on){dot.className='';tx.textContent='ক্যামেরা ফোনের সাথে যুক্ত নয় / Camera phone not connected';return}
+  dot.className=s.live?'live':'on';
+  tx.textContent=(s.live?'● LIVE '+(s.t||''):'Ready')+'  |  '+(s.q||'')+'  |  Mic '+(s.mic?'ON':'OFF')+'  |  Replay clips: '+(s.clips||0)+(s.rp?'  |  ⏪ REPLAY':'')+(s.ball?'  |  🏏 BALL REC':'')+(s.balls?'  |  Balls: '+s.balls:'');
+ }
+ function poll(){
+  if(document.body.getAttribute('data-tab')!=='live'||!CFG.db)return;
+  fetch(url('state','?t='+Date.now())).then(function(r){return r.json()}).then(render).catch(function(){render(null)});
+ }
+ setInterval(poll,2000);
+})();
+</script>
+<style id="pro-only-add">
+/* Light mode removed: Live Control tab, quick board toggles inside Pro */
+body.pro:not(.ovm):not([data-pv=tab]) #lcTab{display:none!important}
+body.pro[data-pv=tab]:not(.ovm) #lcTab{margin:10px 10px 0}
+body.pro:not(.ovm) #lcTab .lcs{background:#fff;border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.2);padding:4px 14px 12px}
+#lcTab .lch{font-size:12px;font-weight:600;letter-spacing:.3px;color:#2e7d32;margin:0;padding:12px 0 6px;border-top:1px solid #e3e6e3}
+#lcTab .lch:first-child{border-top:0}
+#lcTab .lcl{font-size:12px;color:#6b7a6c;margin:8px 0 4px}
+#lcTab .lcr{display:flex;gap:6px;margin:0 0 6px}
+body.pro:not(.ovm) #lcTab .lcr button,body.pro:not(.ovm) #lcTab .lc-z button{flex:1;min-width:0;padding:7px 2px;font-size:13px;font-weight:500;border-radius:6px;background:#fff;color:#2e7d32;border:1px solid #c9d3c9;box-shadow:none}
+body.pro:not(.ovm) #lcTab .lcr button.w{color:#c62828;border-color:#e3bcbc;background:#fff}
+body.pro:not(.ovm) #lcTab #lcsp button.on{background:#e8f5e9;border-color:#2e7d32;color:#1b5e20;font-weight:600}
+body.pro:not(.ovm) #lcTab .lc-st{background:none;padding:0;margin:0 0 8px;font-size:13px;color:#424242;gap:7px;border-radius:0}
+body.pro:not(.ovm) #lcTab #lcdot{width:8px;height:8px}
+body.pro:not(.ovm) #lcTab .lc-note{font-size:11.5px;line-height:1.5;color:#7a857b;margin:2px 0 4px}
+body.pro:not(.ovm) #lcTab .lcn2{border-top:1px solid #e3e6e3;margin-top:10px;padding-top:8px}
+body.pro:not(.ovm) #lcTab .lc-z{gap:6px}
+body.pro:not(.ovm) #lcTab .lc-z button{flex:none;width:36px}
+body.pro:not(.ovm) #lcTab .lc-z input[type=range]{flex:1;accent-color:#2e7d32;background:none;border:0;border-bottom:0}
+#pro .pqk{display:flex;gap:8px;margin:0 0 10px}
+#pro .pqk button{flex:1;min-width:0;padding:8px 2px;font-size:13px;font-weight:700;border-radius:8px;background:#fff;color:#2e7d32;border:1.5px solid #2e7d32;box-shadow:none}
+#pro .pqk button.on{background:#2e7d32;color:#fff}
+</style>
+<style id="sb2-css">
+/* ===== Score Bar 2 (blue bar, white batter panel, score, bowler + this over) ===== */
+#sb2{display:none;position:relative;margin-top:4px;height:100px;background:linear-gradient(180deg,#1233a8,#0d2a92);color:#fff;overflow:hidden;font-family:"Roboto","Segoe UI",system-ui,"Noto Sans Bengali",sans-serif;--f:1;box-shadow:0 8px 22px rgba(0,0,0,.45)}
+body.sbs2 #sb2{display:flex;align-items:stretch}
+body.sbs2 #bc{display:none}
+#stg.cmp #sb2{--f:.8}
+#ov.inline #sb2{margin-top:0;height:84px;--f:.55;border-radius:10px}
+#sb2 .s2t{flex:0 0 21%;min-width:0;display:flex;flex-direction:column;justify-content:center;padding:0 calc(22px*var(--f)) 0 calc(22px*var(--f))}
+#sb2 .s2t b{font-size:calc(34px*var(--f));font-weight:700;line-height:1.1;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sb2 .s2t span{font-size:calc(25px*var(--f));font-weight:500;line-height:1.2;color:#cdd8ff;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sb2 .s2d{flex:0 0 calc(9px*var(--f));background:#f5c518;transform:skewX(-8deg);margin:0 calc(-3px*var(--f))}
+#sb2 .s2b{flex:0 0 28%;min-width:0;background:#f2f2f2;color:#111;display:flex;flex-direction:column;justify-content:center;padding:0 calc(22px*var(--f)) 0 calc(24px*var(--f))}
+#sb2 .s2r{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:calc(27px*var(--f));line-height:1.5;white-space:nowrap}
+#sb2 .s2r span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+#sb2 .s2r em{font-style:normal;font-weight:500;color:#333;flex:none}
+#sb2 .s2r em small{font-size:.85em;color:#777}
+#sb2 .s2s{flex:0 0 20%;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05}
+#sb2 .s2s b{font-size:calc(52px*var(--f));font-weight:700;white-space:nowrap}
+#sb2 .s2s span{font-size:calc(27px*var(--f));font-weight:500}
+#sb2 .s2w{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;padding:0 calc(22px*var(--f)) 0 calc(24px*var(--f))}
+#sb2 .s2bw{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:calc(27px*var(--f));font-weight:500;line-height:1.2}
+#sb2 .s2bw span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#sb2 .s2bw u{text-decoration:none;flex:none;font-size:.6em;font-weight:700;color:#ffd400;letter-spacing:.04em;white-space:nowrap}
+#sb2.done .s2bw span{white-space:normal;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;font-weight:700}
+#sb2 .s2c{display:flex;align-items:center;gap:calc(14px*var(--f));margin-top:calc(8px*var(--f));min-height:calc(38px*var(--f));overflow:hidden;flex-wrap:nowrap}
+#sb2 .s2c i{font-style:normal;flex:none;min-width:calc(38px*var(--f));height:calc(38px*var(--f));line-height:calc(38px*var(--f));padding:0 calc(5px*var(--f));border-radius:calc(19px*var(--f));text-align:center;font-size:calc(25px*var(--f));font-weight:600;white-space:nowrap}
+#sb2 .s2c i.d{min-width:0;width:calc(15px*var(--f));height:calc(15px*var(--f));line-height:0;padding:0;border-radius:50%;background:#fff;margin:0 calc(4px*var(--f))}
+#sb2 .s2c i.f{background:#1e88ff}
+#sb2 .s2c i.x{background:#e11d1d}
+#sb2a{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:2;font-size:calc(46px*var(--f));font-weight:900;letter-spacing:.05em;color:#fff;background:#0d2a92;opacity:0;pointer-events:none;text-transform:uppercase}
+#sb2a.show{animation:s2ev 2.1s both}
+#sb2a.show.ev-w{background:#c40f1d}#sb2a.show.ev-f{background:#0e8f45}#sb2a.show.ev-s{background:#6d28d9}
+#sb2a.show.ev-n,#sb2a.show.ev-wd{background:#d97a12}#sb2a.show.ev-m{background:#f5c518;color:#111}
+@keyframes s2ev{0%{opacity:0;transform:translateY(40%)}12%{opacity:1;transform:none}85%{opacity:1}100%{opacity:0}}
+</style>
 </body>
 </html>
