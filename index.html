@@ -4510,6 +4510,45 @@ if(PRO&&!OVM)proMode();
   fetch(url('state','?t='+Date.now())).then(function(r){return r.json()}).then(render).catch(function(){render(null)});
  }
  setInterval(poll,2000);
+ /* score taps coming from the camera app (APK): the same scoring buttons are run here, so the overlay, the scorecard and the app always show one score */
+ var sqDone={},sqBusy=false,sqFirst=true;
+ function sqRun(c){
+  var n=c.n,a=c.a;
+  if(n=='run'){var r=parseInt(a,10);if(r>=0&&r<=6&&r!=5)ball(r)}
+  else if(n=='wd')extraRuns('Wd',0);
+  else if(n=='nb')extraRuns('NB',0);
+  else if(n=='wkt')proWk({x:'',n:0,how:(a=='run'||a=='bowled'||a=='catch')?a:'out'});
+  else if(n=='undo')undo();
+  else if(n=='swap')swap();
+ }
+ async function sqPoll(){
+  if(sqBusy||!CFG.db)return;
+  var d0=document.getElementById('dlg');if(d0&&d0.style.display==='flex')return;
+  sqBusy=true;
+  try{
+   var t=null;try{t=await token()}catch(e){}
+   var au=t?'?auth='+encodeURIComponent(t):'';
+   var r=await fetch(url('sq',(au?au+'&':'?')+'t='+Date.now()));
+   if(r.ok){
+    var o=await r.json();
+    if(o){
+     var ks=Object.keys(o).sort();
+     for(var i=0;i<ks.length;i++){
+      var k=ks[i],c=o[k];
+      if(sqDone[k])continue;
+      var dd=document.getElementById('dlg');if(!sqFirst&&dd&&dd.style.display==='flex')break;
+      sqDone[k]=1;
+      try{await fetch(url('sq/'+k,au),{method:'DELETE'})}catch(e){}
+      /* taps that were already waiting when this page opened are old: drop them */
+      if(!sqFirst&&c&&S){try{sqRun(c)}catch(e){}}
+     }
+    }
+    sqFirst=false;
+   }
+  }catch(e){}
+  sqBusy=false;
+ }
+ setInterval(sqPoll,700);
 })();
 </script>
 <style id="pro-only-add">
