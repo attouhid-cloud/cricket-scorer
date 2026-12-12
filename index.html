@@ -4520,6 +4520,8 @@ if(PRO&&!OVM)proMode();
   else if(n=='wkt')proWk({x:'',n:0,how:(a=='run'||a=='bowled'||a=='catch')?a:'out'});
   else if(n=='undo')undo();
   else if(n=='swap')swap();
+  else if(n=='bat0'||n=='bat1'){renameBat(n=='bat0'?0:1,a);save();render()}
+  else if(n=='bn'){renameBowler(a);save();render()}
  }
  async function sqPoll(){
   if(sqBusy||!CFG.db)return;
