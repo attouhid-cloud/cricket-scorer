@@ -2013,11 +2013,11 @@ async function soNames(){
   if(bw&&bw.trim())renameBowler(bw.trim().slice(0,40));
   save();render();
 }
-async function endInn(auto){
+async function endInn(auto,remote){
   if(S.inn==1){if(S.sor&&S.runs==S.first.runs){await soAsk();return}saveHist(true);dlg(result(),{alert:1}).then(()=>showCard());return}
   {const T=S.runs+1,ov=S.ov,rrr=(T/ov).toFixed(2);
    const msg='🏁 '+L('১ম ইনিংস শেষ','1st innings over')+'\n'+S.t[0]+': '+S.runs+'/'+S.w+' ('+ovs(S.balls)+' '+L('ওভার','ov')+')\n\n🎯 '+L('টার্গেট','Target')+': '+T+' '+L('রান','runs')+'\n⏱ '+S.t[1]+' '+L('লাগবে '+T+' রান '+ov+' ওভারে','needs '+T+' in '+ov+' overs')+'\n📈 RRR: '+rrr+'\n\n'+L('২য় ইনিংস শুরু করবেন?','Start the 2nd innings?');
-   const ok=await dlg(msg,auto?{alert:1}:{});
+   const ok=remote?true:await dlg(msg,auto?{alert:1}:{});
    if(!auto&&!ok)return}
   snap();S.first={runs:S.runs,w:S.w,balls:S.balls};S.card1={team:S.t[S.inn],runs:S.runs,w:S.w,balls:S.balls,outs:S.outs||[],bat:S.bat.filter(x=>!x.out),bw:S.bw};S.outs=[];S.pr=0;S.pb=0;S.showSC=true;clearTimeout(scT);scT=setTimeout(()=>{if(S){S.showSC=false;save();render()}},15000);
   S.inn=1;S.fh=false;S.runs=0;S.w=0;S.balls=0;S.tb=[];S.ovEnd=false;S.bw={};S.orun=0;S.st=0;
@@ -4512,9 +4512,16 @@ if(PRO&&!OVM)proMode();
  setInterval(poll,2000);
  /* score taps coming from the camera app (APK): the same scoring buttons are run here, so the overlay, the scorecard and the app always show one score */
  var sqDone={},sqBusy=false,sqFirst=true;
+ function sqRetire(i,nm){
+  if(!S||FIN())return;
+  snap();var x=S.bat[i];
+  (S.outs=S.outs||[]).push({n:x.n,r:x.r,b:x.b,f:x.f||0,s:x.s||0,ord:x.ord||0,how:'ret',bw:''});
+  S.bat[i]={n:String(nm||'').trim()||autoBat(),r:0,b:0,ord:(S.outs||[]).length+2};S.pr=0;S.pb=0;
+  save();render();
+ }
  function sqRun(c){
   var n=c.n,a=c.a;
-  if(n=='run'){var r=parseInt(a,10);if(r>=0&&r<=6&&r!=5)ball(r)}
+  if(n=='run'){var r=parseInt(a,10);if(r>=0&&r<=6)ball(r)}
   else if(n=='wd')extraRuns('Wd',0);
   else if(n=='nb')extraRuns('NB',0);
   else if(n=='wkt')proWk({x:'',n:0,how:(a=='run'||a=='bowled'||a=='catch')?a:'out'});
@@ -4522,6 +4529,10 @@ if(PRO&&!OVM)proMode();
   else if(n=='swap')swap();
   else if(n=='bat0'||n=='bat1'){renameBat(n=='bat0'?0:1,a);save();render()}
   else if(n=='bn'){renameBowler(a);save();render()}
+  else if(n=='bye'||n=='lb'){var q=parseInt(a,10)||1;extraRuns(n=='bye'?'B':'LB',q)}
+  else if(n=='ret'){var pp=String(a).split('|'),ri=+pp[0];if(ri===0||ri===1)sqRetire(ri,pp.slice(1).join('|'))}
+  else if(n=='adj'){if(a=='pr')plus();else if(a=='pw')plusx('w');else if(a=='pb')plusx('b');else if(a=='mr')minus('r');else if(a=='mw')minus('w');else if(a=='mb')minus('b')}
+  else if(n=='endinn')endInn(false,true);
  }
  async function sqPoll(){
   if(sqBusy||!CFG.db)return;
