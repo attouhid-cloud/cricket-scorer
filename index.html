@@ -1135,7 +1135,7 @@ body.pro:not(.ovm) #toast{top:auto;height:auto;width:max-content;max-width:calc(
 <polygon points="506,466 1033,466 1021,534 488,534" transform="translate(0,12)" fill="#030a22" opacity=".8"/>
 <polygon points="506,466 1033,466 1021,534 488,534" transform="translate(0,9)" fill="#a87500" stroke="#0a1a48" stroke-width="8" stroke-linejoin="miter"/>
 <polygon points="506,466 1033,466 1021,534 488,534" fill="#0a1a48" stroke="#0a1a48" stroke-width="8"/><polygon points="506,466 1033,466 1021,534 488,534" fill="url(#pcy)" stroke="#0a1a48" stroke-width="5" stroke-linejoin="miter"/><polygon points="509,471 1030,471 1028,479 507,479" fill="#fff" opacity=".55"/><polygon points="490,526 1022,526 1021,533 489,533" fill="#b57f00" opacity=".55"/></svg><div class="pcr"><div id="pcc"></div><div id="pcp"></div></div></div><div id="fxd"><div class="fxd-t"><span class="fx-st fx-l"></span><div class="fx-tab" id="fxdt"></div><span class="fx-st fx-r"></span></div><div class="fxd-b"><div id="fxdr"></div></div></div><div id="kod"></div><div id="hld"><div class="hl-l"><span id="hll"></span></div><div class="hl-w"><div class="hl-t" id="hlt"></div></div></div><div id="bcw"><div id="stg">
-  <div id="sb2"><div id="sb2a"></div><div class="s2t"><b id="s2T"></b><span id="s2B"></span></div><i class="s2d"></i><div class="s2b"><div class="s2r"><span id="s2n0"></span><em id="s2r0"></em></div><div class="s2r"><span id="s2n1"></span><em id="s2r1"></em></div></div><div class="s2s"><b id="s2S"></b><span id="s2O"></span></div><i class="s2d"></i><div class="s2w"><div class="s2bw"><span id="s2W"></span><u id="s2N"></u></div><div class="s2c" id="s2C"></div></div></div>
+  <div id="sb2"><div id="sb2a"></div><div class="s2t"><b id="s2T"></b><span id="s2B"></span></div><i class="s2d"></i><div class="s2b"><div class="s2r"><span id="s2n0"></span><em id="s2r0"></em></div><div class="s2r"><span id="s2n1"></span><em id="s2r1"></em></div></div><div class="s2s"><b id="s2S"></b><span id="s2O"></span></div><div class="s2x" id="s2x"><i id="s2xl"></i><b id="s2xv"></b></div><i class="s2d"></i><div class="s2w"><div class="s2bw"><span id="s2W"></span><u id="s2N"></u></div><div class="s2c" id="s2C"></div></div></div>
   <div id="bc"><div id="anim"><span></span></div><div id="wbar"></div>
    <div id="top">
     <div class="tab1"><span class="trophy">🏆</span><span class="v" id="oVe"></span><span class="sep">|</span><span class="t" id="oTt"></span><span class="lv">● LIVE</span><span class="fh" id="oFH"></span></div>
@@ -2151,10 +2151,10 @@ function render(){
   {const od=[0,1].sort((i,j)=>(S.bat[i].ord||i+1)-(S.bat[j].ord||j+1));
    [0,1].forEach(k=>{const i=od[k],x=S.bat[i],on=(i==st);$('oB'+k).textContent=x.n+(on?'*':'');$('oR'+k).innerHTML=x.r+' <small>('+x.b+')</small>';$('bb'+k).classList.toggle('s',on)})}
   $('oBw').textContent=S.bn;
-  $('oCl').textContent=S.inn==1?L('টার্গেট','Target'):'CRR';$('oCr').textContent=(S.inn==1&&S.first)?S.first.runs+1:rr;
+  FCRR=rr;
   {const ls=$('lsc');const scl0=OVM?SCL:scPick(inns(S)),want=!!S.showSC&&scl0.length>0&&!koCh()&&!(OVM?(CBd||PCd||FXd):(CB.on||pcOn()||FXSHOW));if(want&&!scWas)scStart=Date.now();scWas=want;scIx=scl0.length>1?Math.floor((Date.now()-scStart)/5000)%scl0.length:0;const scl=scl0.length>1?[scl0[scIx]]:scl0;setPanel(ls,want);rowTrig(ls,want,scIx,()=>sumCount(scl,OVM?SCRES:(S.fin?result():'')));
    if(S.showSC){const r=OVM?SCRES:(S.fin?result():'');{const h=sumHTML(scl,r),k=h+innerHeight+'|'+(ls.classList.contains('on')?1:0)+'|'+PZ.sc;if(ls._k!==k){rowSync(ls);ls.innerHTML=h;ls._k=k;fitSum(ls)}}}}
-  tileTxt($('lsb'),!!S.showSC);$('oPs').textContent=(S.pr||S.pb)?L('পার্টনারশিপ ','Partnership ')+(S.pr||0)+' ('+(S.pb||0)+')':'';
+  tileTxt($('lsb'),!!S.showSC);
   $('oCh').innerHTML=S.tb.slice(-16).map(x=>'<div class="c">'+(x.l==='0'?'&bull;':esc(x.l))+'</div>').join('');
   let r='';
   if(S.inn==1){
@@ -2162,17 +2162,43 @@ function render(){
     r=(S.runs>S.first.runs||S.balls>=S.ov*6||S.w>=WK(S))?result():L('টার্গেট '+T+' • দরকার '+need+' রান ('+left+' বল)','Target '+T+' • Need '+need+' runs ('+left+' balls)');
   }else r='';
   $('res').textContent=r;
-  /* 2nd innings, after 3 overs: the Target block turns into  NEED <runs> / from <balls> balls  (small) */
-  {const g5=$('oCl').parentElement.parentElement;let nm=false;
-   if(S.inn==1&&S.first){
-     const need=S.first.runs+1-S.runs,left=S.ov*6-S.balls,over=S.runs>S.first.runs||S.balls>=S.ov*6||S.w>=WK(S);
-     nm=!over&&(S.so||S.ov<=3||S.balls>=18);
-     if(nm){$('oCl').textContent=L('দরকার','NEED');$('oCr').textContent=need;$('oPs').textContent=L(left+' বল থেকে','from '+left+' balls')}
-   }
-   g5.classList.toggle('need',nm)}
+  fcPaint();
   try{renderSb2()}catch(e){}
   fit();
 }
+
+/* calendar flip: CRR -> RRR -> Target -> Need (2nd innings), same item on both score bars */
+let FCRR='0.00',FCI=0;
+function fcItems(){
+  const ps=(S.pr||S.pb)?L('পার্টনারশিপ ','Partnership ')+(S.pr||0)+' ('+(S.pb||0)+')':'';
+  const a=[{l:'CRR',v:FCRR,s:ps}];
+  /* 1st innings projected score: current rate x balls left, adjusted by wickets in hand */
+  if(S.inn!=1&&S.balls>=6){
+    const tot=S.ov*6,left=tot-S.balls,W=WK(S),inHand=W-S.w;
+    if(left>0&&inHand>0){
+      const f=Math.min(1.25,Math.max(.6,.5+.5*(inHand/W)/(left/tot)));
+      a.push({l:L('সম্ভাব্য','PROJ.'),v:Math.round(S.runs+left*(S.runs/S.balls)*f),s:ps});
+    }
+  }
+  if(S.inn==1&&S.first){
+    const T=S.first.runs+1,need=T-S.runs,left=S.ov*6-S.balls;
+    if(need>0&&left>0&&S.w<WK(S))a.push({l:'RRR',v:(need*6/left).toFixed(2),s:ps},{l:L('টার্গেট','TARGET'),v:T,s:ps},{l:L('দরকার','NEED'),v:need,s:L(left+' বল থেকে','from '+left+' balls'),n:1});
+    else a.push({l:L('টার্গেট','TARGET'),v:T,s:ps});
+  }
+  return a;
+}
+function fcPaint(){
+  if(!S)return;const a=fcItems(),x=a[FCI%a.length];
+  const set=(id,v)=>{const e=$(id);if(e&&e.textContent!==String(v))e.textContent=v};
+  set('oCl',x.l);set('oCr',x.v);set('oPs',x.s);set('s2xl',x.l);set('s2xv',x.v);
+  const g=$('oCl')&&$('oCl').parentElement.parentElement;if(g)g.classList.toggle('need',!!x.n);
+}
+setInterval(()=>{
+  if(!S)return;const n=fcItems().length,i=Math.floor(Date.now()/4000)%n;if(i===FCI%n)return;
+  const els=[$('oCl')&&$('oCl').parentElement.parentElement,$('s2x')].filter(Boolean);
+  els.forEach(e=>{e.classList.remove('fcf');void e.offsetWidth;e.classList.add('fcf')});
+  setTimeout(()=>{FCI=i;fcPaint()},300);
+},500);
 
 function renderSb2(){
   if(!S||!$('sb2'))return;
@@ -2189,7 +2215,6 @@ function renderSb2(){
     set('s2W',L('বোলার','Bowler')+': '+S.bn);
     html('s2C',S.tb.slice(-12).map(x=>{const l=String(x.l),c=x.c||'';return l==='0'?'<i class="d"></i>':'<i class="'+(c=='x'?'x':(c=='f'||c=='s')?'f':'')+'">'+esc(l)+'</i>'}).join(''));
     if(S.fh)tag=L('ফ্রি হিট','FREE HIT');
-    else if(S.inn==1&&S.first){const need=S.first.runs+1-S.runs,left=S.ov*6-S.balls;if(need>0)tag=L('দরকার '+need+' / '+left+' বল','NEED '+need+' OFF '+left)}
   }
   set('s2N',tag);
   const w=$('sb2');w.classList.toggle('done',done);
@@ -2235,6 +2260,18 @@ function dlg(msg,o){return new Promise(res=>{
   $('dok').onclick=()=>done(o.two?[inp.value,inp2.value]:(o.input?inp.value:true));
   $('dno').onclick=()=>done(o.input?null:false);
 })}
+/* big 4 / 6 / wicket animation on both score bars */
+function bigFx(e,t){
+  const k=e.k=='W'?'W':(e.v==6&&!e.k.match(/^(NB|WD|M|FH|SO|D)$/))?'6':(e.v==4&&!e.k.match(/^(NB|WD|M|FH|SO|D)$/))?'4':'';
+  if(!k)return;
+  let p='';for(let i=0;i<28;i++)p+='<i class="bp" style="left:'+(Math.random()*100).toFixed(1)+'%;--x:'+Math.round(Math.random()*120-60)+'px;--y:'+Math.round(Math.random()*120-60)+'px;--h:'+Math.round(Math.random()*360)+';animation-delay:'+(.2+Math.random()*.9).toFixed(2)+'s"></i>';
+  const art=k=='W'?'<span class="stm"><u></u><u></u><u></u><s></s><s></s></span>':'<span class="ball"></span>';
+  const h='<span class="bfx k'+k+'"><span class="sweep"></span>'+p+art+'<b class="num">'+k+'</b><b class="wd">'+t+'</b><b class="num n2">'+k+'</b></span>';
+  [[$('anim'),$('anim')&&$('anim').firstChild],[$('sb2a'),$('sb2a')]].forEach(([w,box])=>{
+    if(!w||!box)return;box.innerHTML=h;w.classList.add('big');clearTimeout(w._t);w._t=setTimeout(()=>{w.className=''},3000);
+  });
+}
+
 function playEv(e){
   const a=$('anim');let t,c;
   if(e.k=='W'){t=L('উইকেট!','WICKET!');c='ev-w'}
@@ -2248,6 +2285,7 @@ function playEv(e){
     t=v==6?L('ছক্কা!','SIX!'):v==4?L('চার!','FOUR!'):L(v+' রান',v+(v==1?' RUN':' RUNS'))}
   a.className='';void a.offsetWidth;a.firstChild.textContent=t;a.className='show '+c;clearTimeout(a._t);a._t=setTimeout(()=>{a.className=''},2100);
   try{const s=$('sb2a');if(s){s.className='';void s.offsetWidth;s.textContent=t;s.className='show '+c;clearTimeout(s._t);s._t=setTimeout(()=>{s.className=''},2100)}}catch(x){}
+  bigFx(e,t);
   if(e.k=='W'){const b=$('bc');b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');clearTimeout(b._t);b._t=setTimeout(()=>b.classList.remove('shake'),800)}
 }
 
@@ -4679,6 +4717,48 @@ body.sbs2 #bc{display:none}
 #ov:not(.inline) #bc .g6 .c{height:32px;line-height:32px;font-size:22px}
 #ov:not(.inline) #stg.cmp #bc .g1{flex-basis:290px;width:290px}
 #ov:not(.inline) #stg.cmp #bc .g2{flex-basis:180px;width:180px}
+
+/* flip box */
+#sb2 .s2t{flex-basis:18%}#sb2 .s2b{flex-basis:26%}#sb2 .s2s{flex-basis:17%}
+#sb2 .s2x{flex:0 0 11%;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#081d6b;line-height:1.1;white-space:nowrap}
+#sb2 .s2x i{font-style:normal;font-weight:700;color:#ffd400;font-size:calc(22px*var(--f))}
+#sb2 .s2x b{font-size:calc(38px*var(--f))}
+#sb2.done .s2x{display:none}
+#sb2 .s2c{gap:calc(7px*var(--f))}
+.fcf{animation:fcflip .6s ease-in-out}
+@keyframes fcflip{0%{transform:perspective(400px) rotateX(0)}49%{transform:perspective(400px) rotateX(-90deg)}51%{transform:perspective(400px) rotateX(90deg)}100%{transform:perspective(400px) rotateX(0)}}
+
+/* big event animation */
+#anim.show.big,#sb2a.show.big{animation:bfxShow 3s both;overflow:hidden}
+#anim.big>span,.bfx{position:absolute;inset:0;overflow:hidden;border-radius:inherit}
+.bfx{display:flex;align-items:center;justify-content:center;gap:40px;font-size:62px;color:#fff;white-space:nowrap}
+#sb2a .bfx{font-size:calc(52px*var(--f))}
+.bfx.k6{background:linear-gradient(100deg,#3b0a8f,#a21caf,#3b0a8f)}
+.bfx.k4{background:linear-gradient(100deg,#064e3b,#10b981,#064e3b)}
+.bfx.kW{background:linear-gradient(100deg,#450a0a,#dc2626,#450a0a);animation:bfxShake .5s .45s 2}
+.bfx b{position:relative;font-weight:900;font-style:italic;text-shadow:0 4px 0 rgba(0,0,0,.35),0 0 18px rgba(255,255,255,.5)}
+.bfx .wd{animation:bfxSlam .7s .35s cubic-bezier(.2,1.6,.4,1) both}
+.bfx .num{font-size:1.45em;color:#ffe14d;animation:bfxSpin .8s .1s cubic-bezier(.2,1.4,.4,1) both}
+.bfx .sweep{position:absolute;top:0;bottom:0;left:0;width:22%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.65),transparent);animation:bfxSweep .9s linear 3 both}
+.bfx .bp{position:absolute;top:50%;width:9px;height:9px;border-radius:2px;background:hsl(var(--h),100%,65%);animation:bfxPop 1.2s ease-out both}
+.bfx .ball{position:absolute;left:0;top:50%;width:30px;height:30px;margin-top:-15px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ff8a7a,#b91c1c 65%);box-shadow:-26px 0 22px 4px rgba(255,190,60,.8)}
+.bfx.k4 .ball{top:78%;animation:bfxRoll 1.3s ease-in both}
+.bfx.k6 .ball{animation:bfxSix 1.3s ease-in-out both}
+.bfx .stm{position:absolute;left:12%;bottom:8%;width:54px;height:70%}
+.bfx .stm u{position:absolute;bottom:0;width:8px;height:100%;background:#fde68a;border-radius:3px;transform-origin:bottom;animation:bfxStump .6s .3s ease-out both}
+.bfx .stm u:nth-child(1){left:0;--r:-28deg}.bfx .stm u:nth-child(2){left:23px;--r:8deg}.bfx .stm u:nth-child(3){left:46px;--r:32deg}
+.bfx .stm s{position:absolute;top:-7px;width:26px;height:6px;background:#fff;border-radius:3px;animation:bfxBail .9s .3s ease-out both}
+.bfx .stm s:nth-of-type(1){left:2px;--x:-60px}.bfx .stm s:nth-of-type(2){left:28px;--x:70px}
+@keyframes bfxShow{0%{opacity:0;clip-path:inset(0 50%)}10%{opacity:1;clip-path:inset(0 0)}90%{opacity:1}100%{opacity:0}}
+@keyframes bfxSlam{from{opacity:0;transform:scale(3)}to{opacity:1;transform:none}}
+@keyframes bfxSpin{from{opacity:0;transform:scale(.2) rotate(-360deg)}to{opacity:1;transform:none}}
+@keyframes bfxSweep{from{transform:translateX(-120%)}to{transform:translateX(580%)}}
+@keyframes bfxPop{from{opacity:1;transform:none}to{opacity:0;transform:translate(var(--x),var(--y)) rotate(400deg)}}
+@keyframes bfxRoll{from{left:-5%;transform:rotate(0)}to{left:105%;transform:rotate(1080deg)}}
+@keyframes bfxSix{0%{left:-5%;transform:translateY(35px)}50%{transform:translateY(-40px) scale(1.5)}100%{left:105%;transform:translateY(0) scale(.6)}}
+@keyframes bfxStump{to{transform:rotate(var(--r))}}
+@keyframes bfxBail{to{transform:translate(var(--x),-30px) rotate(540deg);opacity:0}}
+@keyframes bfxShake{25%{transform:translate(-8px,3px)}75%{transform:translate(8px,-3px)}}
 </style>
 </body>
 </html>
