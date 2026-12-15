@@ -1034,6 +1034,7 @@ body.pro:not(.ovm) #toast{top:auto;height:auto;width:max-content;max-width:calc(
  <header class="ph"><button class="pi" onclick="proBack()"><svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg></button><span class="pt" data-bn="সেটিংস" data-en="Settings"></span></header>
  <div class="pbody">
   <div class="pmh" data-bn="লাইভ" data-en="Live"></div>
+  <button class="pmi" onclick="aniOpen()"><span class="pmic">🎞️</span><span class="pmt">Animation</span><span class="pmc">›</span></button>
   <button class="pmi" onclick="proTab('overlay')"><span class="pmic">📺</span><span class="pmt" data-bn="ওভারলে / লাইভ বোর্ড" data-en="Overlay / live boards"></span><span class="pmc">›</span></button>
   <button class="pmi" onclick="proTab('live')"><span class="pmic">📡</span><span class="pmt" data-bn="লাইভ কন্ট্রোল (ক্যামেরা)" data-en="Live Control (camera)"></span><span class="pmc">›</span></button>
   <div class="pmh" data-bn="ম্যাচ" data-en="Match"></div>
@@ -1135,7 +1136,7 @@ body.pro:not(.ovm) #toast{top:auto;height:auto;width:max-content;max-width:calc(
 <polygon points="506,466 1033,466 1021,534 488,534" transform="translate(0,12)" fill="#030a22" opacity=".8"/>
 <polygon points="506,466 1033,466 1021,534 488,534" transform="translate(0,9)" fill="#a87500" stroke="#0a1a48" stroke-width="8" stroke-linejoin="miter"/>
 <polygon points="506,466 1033,466 1021,534 488,534" fill="#0a1a48" stroke="#0a1a48" stroke-width="8"/><polygon points="506,466 1033,466 1021,534 488,534" fill="url(#pcy)" stroke="#0a1a48" stroke-width="5" stroke-linejoin="miter"/><polygon points="509,471 1030,471 1028,479 507,479" fill="#fff" opacity=".55"/><polygon points="490,526 1022,526 1021,533 489,533" fill="#b57f00" opacity=".55"/></svg><div class="pcr"><div id="pcc"></div><div id="pcp"></div></div></div><div id="fxd"><div class="fxd-t"><span class="fx-st fx-l"></span><div class="fx-tab" id="fxdt"></div><span class="fx-st fx-r"></span></div><div class="fxd-b"><div id="fxdr"></div></div></div><div id="kod"></div><div id="hld"><div class="hl-l"><span id="hll"></span></div><div class="hl-w"><div class="hl-t" id="hlt"></div></div></div><div id="bcw"><div id="stg">
-  <div id="sb2"><div id="sb2a"></div><div class="s2t"><b id="s2T"></b><span id="s2B"></span></div><i class="s2d"></i><div class="s2b"><div class="s2r"><span id="s2n0"></span><em id="s2r0"></em></div><div class="s2r"><span id="s2n1"></span><em id="s2r1"></em></div></div><div class="s2s"><b id="s2S"></b><span id="s2O"></span></div><div class="s2x" id="s2x"><i id="s2xl"></i><b id="s2xv"></b></div><i class="s2d"></i><div class="s2w"><div class="s2bw"><span id="s2W"></span><u id="s2N"></u></div><div class="s2c" id="s2C"></div></div></div>
+  <div id="sb2"><div id="sb2a"></div><div class="s2t"><b id="s2T"></b><span id="s2B"></span></div><i class="s2d"></i><div class="s2b"><div class="s2r"><span id="s2n0"></span><em id="s2r0"></em></div><div class="s2r"><span id="s2n1"></span><em id="s2r1"></em></div></div><div class="s2s"><b id="s2S"></b><span id="s2O"></span></div><div class="s2x" id="s2x"><i id="s2xl"></i><b id="s2xv"></b><small id="s2xs"></small></div><i class="s2d"></i><div class="s2w"><div class="s2bw"><span id="s2W"></span><u id="s2N"></u></div><div class="s2c" id="s2C"></div></div></div>
   <div id="bc"><div id="anim"><span></span></div><div id="wbar"></div>
    <div id="top">
     <div class="tab1"><span class="trophy">🏆</span><span class="v" id="oVe"></span><span class="sep">|</span><span class="t" id="oTt"></span><span class="lv">● LIVE</span><span class="fh" id="oFH"></span></div>
@@ -1173,6 +1174,7 @@ body.pro:not(.ovm) #toast{top:auto;height:auto;width:max-content;max-width:calc(
   </div></details>
 </div>
 <div class="t-setup">
+  <button class="sm" style="width:100%;padding:12px;margin-bottom:10px" onclick="aniOpen()">🎞️ Animation</button>
   <div class="grid" style="grid-template-columns:repeat(2,1fr);margin-bottom:10px"><button class="sm" onclick="endInn()">ইনিংস শেষ / End Inn.</button><button class="w sm" onclick="newMatch()">নতুন ম্যাচ / New Match</button></div>
   <div id="edmwrap"><details class="sec"><summary><i class="adj"></i> ম্যাচ এডিট / Edit Match</summary>
    <div class="sb">
@@ -1903,7 +1905,7 @@ function legal(){
   if(S.balls%6==0){if(S.orun==0)B().m++;S.orun=0;S.st^=1;S.needBowl=true;S.ovEnd=true}
   if(S.balls>=S.ov*6||S.w>=WK(S)||(S.inn==1&&S.runs>S.first.runs))S.done=true;
 }
-function emit(k,v){if(k=='R'&&(v==4||v==6))msEvent(v==4?'f':'s');if(!(k=='W'||k=='SO'||(k=='R'&&(v==4||v==6))))return;S.ev={k:k,v:v||0,id:Date.now()};playEv(S.ev)}
+function emit(k,v){if(k=='R'&&(v==4||v==6))msEvent(v==4?'f':'s');if(!(k=='W'||k=='SO'||k=='NB'||k=='WD'||k=='BYE'||(k=='R'&&(v==4||v==6))))return;S.ev={k:k,v:v||0,id:Date.now()};playEv(S.ev)}
 function ball(r){
   if(FIN())return;
   vib(r>=4?[35,25,35]:20);snap();const s=S.bat[S.st],b=B();
@@ -1932,6 +1934,7 @@ function extraRuns(t,n,bat){
     if(counted){S.pb=(S.pb||0)+1;sb.b++;b.b++}else S.fh=false;
     if(n%2)S.st^=1;
     if(counted)legal();else if(S.inn==1&&S.runs>S.first.runs)S.done=true;
+    emit('BYE',t=='LB'?1:0);
   }
   fin();
 }
@@ -2171,34 +2174,43 @@ function render(){
 let FCRR='0.00',FCI=0;
 function fcItems(){
   const ps=(S.pr||S.pb)?L('পার্টনারশিপ ','Partnership ')+(S.pr||0)+' ('+(S.pb||0)+')':'';
-  const a=[{l:'CRR',v:FCRR,s:ps}];
+  const A=OVM?ANId:ANI,a=[{key:'crr',l:'CRR',v:FCRR,s:ps}];
   /* 1st innings projected score: current rate x balls left, adjusted by wickets in hand */
   if(S.inn!=1&&S.balls>=6){
     const tot=S.ov*6,left=tot-S.balls,W=WK(S),inHand=W-S.w;
     if(left>0&&inHand>0){
       const f=Math.min(1.25,Math.max(.6,.5+.5*(inHand/W)/(left/tot)));
-      a.push({l:L('সম্ভাব্য','PROJ.'),v:Math.round(S.runs+left*(S.runs/S.balls)*f),s:ps});
+      a.push({key:'proj',l:L('সম্ভাব্য','PROJ.'),v:Math.round(S.runs+left*(S.runs/S.balls)*f),s:ps});
     }
   }
   if(S.inn==1&&S.first){
     const T=S.first.runs+1,need=T-S.runs,left=S.ov*6-S.balls;
-    if(need>0&&left>0&&S.w<WK(S))a.push({l:'RRR',v:(need*6/left).toFixed(2),s:ps},{l:L('টার্গেট','TARGET'),v:T,s:ps},{l:L('দরকার','NEED'),v:need,s:L(left+' বল থেকে','from '+left+' balls'),n:1});
-    else a.push({l:L('টার্গেট','TARGET'),v:T,s:ps});
+    if(need>0&&left>0&&S.w<WK(S))a.push({key:'rrr',l:'RRR',v:(need*6/left).toFixed(2),s:ps},{key:'tgt',l:L('টার্গেট','TARGET'),v:T,s:ps},{key:'need',l:L('দরকার','NEED'),v:need,s:L(left+' বল থেকে','from '+left+' balls'),n:1});
+    else a.push({key:'tgt',l:L('টার্গেট','TARGET'),v:T,s:ps});
   }
-  return a;
+  return a.filter(x=>A[x.key]!==0);
 }
 function fcPaint(){
-  if(!S)return;const a=fcItems(),x=a[FCI%a.length];
+  if(!S)return;const a=fcItems();if(FCI>=a.length)FCI=0;const x=a[FCI]||{l:'',v:'',s:''};
+  {const g5=$('oCl')&&$('oCl').parentElement.parentElement,x2=$('s2x');if(g5)g5.style.visibility=a.length?'':'hidden';if(x2)x2.style.display=a.length?'':'none'}
   const set=(id,v)=>{const e=$(id);if(e&&e.textContent!==String(v))e.textContent=v};
-  set('oCl',x.l);set('oCr',x.v);set('oPs',x.s);set('s2xl',x.l);set('s2xv',x.v);
+  set('oCl',x.l);set('oCr',x.v);set('oPs',x.s);set('s2xl',x.l);set('s2xv',x.v);set('s2xs',x.n?x.s:'');
   const g=$('oCl')&&$('oCl').parentElement.parentElement;if(g)g.classList.toggle('need',!!x.n);
 }
-setInterval(()=>{
-  if(!S)return;const n=fcItems().length,i=Math.floor(Date.now()/4000)%n;if(i===FCI%n)return;
-  const els=[$('oCl')&&$('oCl').parentElement.parentElement,$('s2x')].filter(Boolean);
-  els.forEach(e=>{e.classList.remove('fcf');void e.offsetWidth;e.classList.add('fcf')});
-  setTimeout(()=>{FCI=i;fcPaint()},300);
-},500);
+/* one timer, one flip at a time: fold out -> change text while hidden -> fold in */
+function fcStep(){
+  const n=S?fcItems().length:0;
+  if(n<2){setTimeout(fcStep,1000);return}
+  const els=[$('oCl')&&$('oCl').parentElement.parentElement,$('s2x')].filter(e=>e&&e.animate);
+  const rot=d=>'perspective(500px) rotateX('+d+'deg)';
+  const out=els.map(e=>e.animate([{transform:rot(0),opacity:1},{transform:rot(-90),opacity:0}],{duration:320,easing:'ease-in',fill:'forwards'}));
+  setTimeout(()=>{
+    FCI=(FCI+1)%(fcItems().length||1);fcPaint();
+    els.forEach((e,i)=>{e.animate([{transform:rot(90),opacity:0},{transform:rot(0),opacity:1}],{duration:420,easing:'ease-out'});if(out[i])out[i].cancel()});
+    setTimeout(fcStep,4000);
+  },340);
+}
+setTimeout(fcStep,4000);
 
 function renderSb2(){
   if(!S||!$('sb2'))return;
@@ -2262,19 +2274,36 @@ function dlg(msg,o){return new Promise(res=>{
 })}
 /* big 4 / 6 / wicket animation on both score bars */
 function bigFx(e,t){
-  const k=e.k=='W'?'W':(e.v==6&&!e.k.match(/^(NB|WD|M|FH|SO|D)$/))?'6':(e.v==4&&!e.k.match(/^(NB|WD|M|FH|SO|D)$/))?'4':'';
+  const k={W:'W',NB:'NB',WD:'WD',BYE:'B'}[e.k]||(e.k=='R'&&(e.v==4||e.v==6)?String(e.v):'');
   if(!k)return;
   let p='';for(let i=0;i<28;i++)p+='<i class="bp" style="left:'+(Math.random()*100).toFixed(1)+'%;--x:'+Math.round(Math.random()*120-60)+'px;--y:'+Math.round(Math.random()*120-60)+'px;--h:'+Math.round(Math.random()*360)+';animation-delay:'+(.2+Math.random()*.9).toFixed(2)+'s"></i>';
-  const art=k=='W'?'<span class="stm"><u></u><u></u><u></u><s></s><s></s></span>':'<span class="ball"></span>';
+  const art=k=='W'?'<span class="stm"><u></u><u></u><u></u><s></s><s></s></span>':(k=='4'||k=='6')?'<span class="ball"></span>':'';
   const h='<span class="bfx k'+k+'"><span class="sweep"></span>'+p+art+'<b class="num">'+k+'</b><b class="wd">'+t+'</b><b class="num n2">'+k+'</b></span>';
   [[$('anim'),$('anim')&&$('anim').firstChild],[$('sb2a'),$('sb2a')]].forEach(([w,box])=>{
     if(!w||!box)return;box.innerHTML=h;w.classList.add('big');clearTimeout(w._t);w._t=setTimeout(()=>{w.className=''},3000);
   });
 }
 
+/* Animation options: 0 = off, missing = on */
+let ANI={},ANId={};try{ANI=JSON.parse(localStorage.getItem('ani'))||{}}catch(e){}
+const ANL=[['স্কোর বার বক্স / Score bar box',[['need','NEED'],['crr','CRR'],['rrr','RRR'],['proj','Projection'],['tgt','Target']]],['অ্যানিমেশন / Animation',[['f4','4'],['f6','6'],['w','Wicket'],['nb','No Ball'],['wd','Wide'],['bye','Bye / Leg Bye']]]];
+function aniOpen(){
+  let m=$('anim-opt');if(!m){m=document.createElement('div');m.id='anim-opt';document.body.appendChild(m);m.onclick=e=>{if(e.target===m||e.target.dataset.x)m.style.display='none';const k=e.target.dataset.k;if(k)aniToggle(k)}}
+  m.style.display='flex';aniDraw();
+}
+function aniDraw(){
+  $('anim-opt').innerHTML='<div><h3>🎞️ Animation</h3>'+ANL.map(g=>'<h4>'+g[0]+'</h4>'+g[1].map(x=>'<p>'+x[1]+'<button data-k="'+x[0]+'" class="'+(ANI[x[0]]===0?'':'on')+'">'+(ANI[x[0]]===0?'OFF':'ON')+'</button></p>').join('')).join('')+'<button data-x="1" class="cl">বন্ধ / Close</button></div>';
+}
+function aniToggle(k){
+  ANI[k]=ANI[k]===0?1:0;try{localStorage.setItem('ani',JSON.stringify(ANI))}catch(e){}
+  aniDraw();fcPaint();hlSend();
+}
+
 function playEv(e){
   const a=$('anim');let t,c;
+  {const A=OVM?ANId:ANI,key={W:'w',NB:'nb',WD:'wd',BYE:'bye'}[e.k]||(e.k=='R'?(e.v==6?'f6':e.v==4?'f4':''):'');if(key&&A[key]===0)return}
   if(e.k=='W'){t=L('উইকেট!','WICKET!');c='ev-w'}
+  else if(e.k=='BYE'){t=e.v?L('লেগ বাই','LEG BYE'):L('বাই','BYE');c='ev-r'}
   else if(e.k=='NB'){t=L('নো বল','NO BALL');c='ev-n'}
   else if(e.k=='WD'){t=L('ওয়াইড','WIDE');c='ev-wd'}
   else if(e.k=='M'){t=L(e.v==100?'সেঞ্চুরি!':'হাফ সেঞ্চুরি!',e.v==100?'CENTURY!':'FIFTY!');c='ev-m'}
@@ -3633,7 +3662,7 @@ let CFG={db:'',m:'match1'};try{CFG=Object.assign(CFG,JSON.parse(localStorage.get
 const FB_DEFAULT={db:'https://cricket-scorer-8de5d-default-rtdb.firebaseio.com/',key:'AIzaSyBokY91EEekNtjEdyKoUfb7TNs1HBMuY74',m:'match1'};
 if(!CFG.db&&FB_DEFAULT.db){CFG.db=FB_DEFAULT.db;CFG.key=FB_DEFAULT.key||'';CFG.m=FB_DEFAULT.m||'match1';try{localStorage.setItem('cfg',JSON.stringify(CFG))}catch(e){}}
 let pt=null;
-function pack(){const b=B();return{t:S.t,ve:S.ve,tt:S.tt,sp:S.sp,ov:S.ov,inn:S.inn,runs:S.runs,w:S.w,balls:S.balls,tb:S.tb,fr:S.first?S.first.runs:-1,bat:S.bat,st:S.st,bn:S.bn,bs:b,fh:S.fh?1:0,so:S.so||0,fin:S.fin?1:0,spl:S.spl||'',cb:cbp(),pc:pcp(),fx:fxp(),ko:kop(),hl:hlp(),bar:SBAR?1:0,ti:TINFO?1:0,lgo:LGON?1:0,lga:LGAN?1:0,lgp:LGP,sbs:SBS,ms:msp(),pr:S.pr||0,pb:S.pb||0,sc:S.showSC?scPack():null,ev:S.ev||null,pz:PZ,lang:LANG,tsb:tsbp(),ts:Date.now()}}
+function pack(){const b=B();return{t:S.t,ve:S.ve,tt:S.tt,sp:S.sp,ov:S.ov,inn:S.inn,runs:S.runs,w:S.w,balls:S.balls,tb:S.tb,fr:S.first?S.first.runs:-1,bat:S.bat,st:S.st,bn:S.bn,bs:b,fh:S.fh?1:0,so:S.so||0,fin:S.fin?1:0,spl:S.spl||'',cb:cbp(),pc:pcp(),fx:fxp(),ko:kop(),hl:hlp(),bar:SBAR?1:0,ti:TINFO?1:0,lgo:LGON?1:0,lga:LGAN?1:0,lgp:LGP,sbs:SBS,ani:ANI,ms:msp(),pr:S.pr||0,pb:S.pb||0,sc:S.showSC?scPack():null,ev:S.ev||null,pz:PZ,lang:LANG,tsb:tsbp(),ts:Date.now()}}
 const N=v=>Number(v)||0,Sx=v=>String(v==null?'':v);
 function unpack(o){
   const bs=o.bs||{},t=o.t||[];
@@ -3657,7 +3686,7 @@ function push(){
     const t=await token();
     const au=t?'?auth='+encodeURIComponent(t):'';
     /* no running match on THIS device: only write the board keys one by one, so the live match data (team names, score) saved by the scorer's phone is never wiped */
-    const job=S?fetch(furl()+au,{method:'PUT',body:JSON.stringify(pack())}).then(r=>{if(!r.ok)throw 0}):Promise.all(Object.entries({lang:LANG,ts:Date.now(),pz:PZ,cb:cbp(),pc:pcp(),fx:fxp(),ko:kop(),hl:hlp(),bar:SBAR?1:0,ti:TINFO?1:0,lgo:LGON?1:0,lga:LGAN?1:0,lgp:LGP,sbs:SBS}).map(([k,v])=>fetch(CFG.db+'/matches/'+CFG.m+'/'+k+'.json'+au,{method:'PUT',body:JSON.stringify(v==null?null:v)}).then(r=>{if(!r.ok)throw 0})));
+    const job=S?fetch(furl()+au,{method:'PUT',body:JSON.stringify(pack())}).then(r=>{if(!r.ok)throw 0}):Promise.all(Object.entries({lang:LANG,ts:Date.now(),pz:PZ,cb:cbp(),pc:pcp(),fx:fxp(),ko:kop(),hl:hlp(),bar:SBAR?1:0,ti:TINFO?1:0,lgo:LGON?1:0,lga:LGAN?1:0,lgp:LGP,sbs:SBS,ani:ANI}).map(([k,v])=>fetch(CFG.db+'/matches/'+CFG.m+'/'+k+'.json'+au,{method:'PUT',body:JSON.stringify(v==null?null:v)}).then(r=>{if(!r.ok)throw 0})));
     job.then(()=>syn(true)).catch(()=>syn(false))},300);
 }
 let lastEv=null;
@@ -3667,7 +3696,7 @@ function poll(){
     CBd=o&&o.cb?{t:Sx(o.cb.t).slice(0,80),x:Sx(o.cb.x).slice(0,1500),i:Sx(o.cb.i).slice(0,300),pv:N(o.cb.pv),p2v:N(o.cb.p2v)}:null;cbImgLoad(o&&o.cb);
     PCd=o&&o.pc?cleanPC(o.pc):null;
     FXd=o&&o.fx?cleanFX(o.fx):null;
-    KOd=o&&o.ko?cleanKO(o.ko):null;HDLd=o&&o.hl?cleanHL(o.hl):null;SBARd=!(o&&(o.bar===0||o.bar===false));SBSd=(o&&+o.sbs===2)?2:1;TINFOd=!(o&&(o.ti===0||o.ti===false));LGOd=!(o&&(o.lgo===0||o.lgo===false));LGAd=!(o&&(o.lga===0||o.lga===false));LGPd=cleanLGP(o&&o.lgp);TLd=cleanTL(o&&o.ms);
+    KOd=o&&o.ko?cleanKO(o.ko):null;HDLd=o&&o.hl?cleanHL(o.hl):null;SBARd=!(o&&(o.bar===0||o.bar===false));SBSd=(o&&+o.sbs===2)?2:1;ANId=(o&&o.ani)||{};TINFOd=!(o&&(o.ti===0||o.ti===false));LGOd=!(o&&(o.lgo===0||o.lgo===false));LGAd=!(o&&(o.lga===0||o.lga===false));LGPd=cleanLGP(o&&o.lgp);TLd=cleanTL(o&&o.ms);
     $('bcw').style.visibility=(o&&o.t)?'visible':'hidden';
     if(!(o&&o.t)){setPanel($('lsc'),false);if(o&&o.lang)LANG=o.lang=='en'?'en':'bn';renderCB();renderPC();renderFx();renderKO();renderHL()}
     if(o&&o.t){LANG=o.lang=='en'?'en':'bn';S=unpack(o);SCL=o.sc?(o.sc.inns||[]).slice(0,2).map(c=>({team:Sx(c.team),runs:N(c.runs),w:N(c.w),balls:N(c.balls),outs:(c.outs||[]).map(x=>({n:Sx(x.n),r:N(x.r),b:N(x.b),f:N(x.f),s:N(x.s),ord:N(x.ord),how:Sx(x.how),bw:Sx(x.bw)})),bat:(c.bat||[]).map(x=>({n:Sx(x.n),r:N(x.r),b:N(x.b),f:N(x.f),s:N(x.s),ord:N(x.ord)})),bw:(c.bws||[]).reduce((a,b)=>{a[Sx(b.n)]={r:N(b.r),w:N(b.w),b:N(b.b),m:N(b.m)};return a},{})})):[];SCRES=Sx(o.sc&&o.sc.res);render();
@@ -4725,8 +4754,6 @@ body.sbs2 #bc{display:none}
 #sb2 .s2x b{font-size:calc(38px*var(--f))}
 #sb2.done .s2x{display:none}
 #sb2 .s2c{gap:calc(7px*var(--f))}
-.fcf{animation:fcflip .6s ease-in-out}
-@keyframes fcflip{0%{transform:perspective(400px) rotateX(0)}49%{transform:perspective(400px) rotateX(-90deg)}51%{transform:perspective(400px) rotateX(90deg)}100%{transform:perspective(400px) rotateX(0)}}
 
 /* big event animation */
 #anim.show.big,#sb2a.show.big{animation:bfxShow 3s both;overflow:hidden}
@@ -4759,6 +4786,21 @@ body.sbs2 #bc{display:none}
 @keyframes bfxStump{to{transform:rotate(var(--r))}}
 @keyframes bfxBail{to{transform:translate(var(--x),-30px) rotate(540deg);opacity:0}}
 @keyframes bfxShake{25%{transform:translate(-8px,3px)}75%{transform:translate(8px,-3px)}}
+/* bigger "from N balls" */
+#ov:not(.inline) #bc .g5{flex-basis:160px;width:160px;line-height:1.05}
+#ov:not(.inline) #bc .g5.need b{font-size:38px}
+#ov:not(.inline) #bc .g5.need .d{font-size:22px;color:#fff;font-weight:800;white-space:nowrap}
+#sb2 .s2x small{font-size:calc(20px*var(--f));font-weight:800;color:#fff}
+#sb2 .s2x small:empty{display:none}
+#anim-opt{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.55)}
+#anim-opt>div{width:min(360px,92vw);max-height:85vh;overflow:auto;background:#fff;color:#111;border-radius:16px;padding:16px}
+#anim-opt h3,#anim-opt h4{margin:6px 0}
+#anim-opt p{display:flex;justify-content:space-between;align-items:center;margin:8px 0;font-weight:600}
+#anim-opt button{min-width:64px;min-height:34px;border:0;border-radius:999px;background:#bbb;color:#fff;font-weight:800}
+#anim-opt button.on{background:#2e7d32}
+#anim-opt button.cl{width:100%;margin-top:8px;background:#0a2266}
+.bfx.kNB,.bfx.kWD{background:linear-gradient(100deg,#7c2d12,#f59e0b,#7c2d12)}
+.bfx.kB{background:linear-gradient(100deg,#0c4a6e,#0ea5e9,#0c4a6e)}
 </style>
 </body>
 </html>
