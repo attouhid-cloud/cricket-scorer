@@ -2173,21 +2173,21 @@ function render(){
 /* calendar flip: CRR -> RRR -> Target -> Need (2nd innings), same item on both score bars */
 let FCRR='0.00',FCI=0;
 function fcItems(){
-  const ps=(S.pr||S.pb)?L('পার্টনারশিপ ','Partnership ')+(S.pr||0)+' ('+(S.pb||0)+')':'';
-  const A=OVM?ANId:ANI,a=[{key:'crr',l:'CRR',v:FCRR,s:ps}];
+  const A=OVM?ANId:ANI,a=[{key:'crr',l:'CRR',v:FCRR,s:''}];
   /* 1st innings projected score: current rate x balls left, adjusted by wickets in hand */
   if(S.inn!=1&&S.balls>=6){
     const tot=S.ov*6,left=tot-S.balls,W=WK(S),inHand=W-S.w;
     if(left>0&&inHand>0){
       const f=Math.min(1.25,Math.max(.6,.5+.5*(inHand/W)/(left/tot)));
-      a.push({key:'proj',l:L('সম্ভাব্য','PROJ.'),v:Math.round(S.runs+left*(S.runs/S.balls)*f),s:ps});
+      a.push({key:'proj',l:L('সম্ভাব্য','PROJ.'),v:Math.round(S.runs+left*(S.runs/S.balls)*f),s:''});
     }
   }
   if(S.inn==1&&S.first){
     const T=S.first.runs+1,need=T-S.runs,left=S.ov*6-S.balls;
-    if(need>0&&left>0&&S.w<WK(S))a.push({key:'rrr',l:'RRR',v:(need*6/left).toFixed(2),s:ps},{key:'tgt',l:L('টার্গেট','TARGET'),v:T,s:ps},{key:'need',l:L('দরকার','NEED'),v:need,s:L(left+' বল থেকে','from '+left+' balls'),n:1});
-    else a.push({key:'tgt',l:L('টার্গেট','TARGET'),v:T,s:ps});
+    if(need>0&&left>0&&S.w<WK(S))a.push({key:'rrr',l:'RRR',v:(need*6/left).toFixed(2),s:''},{key:'tgt',l:L('টার্গেট','TARGET'),v:T,s:''},{key:'need',l:L('দরকার','NEED'),v:need,s:L('বল '+left,'BALL '+left),n:1});
+    else a.push({key:'tgt',l:L('টার্গেট','TARGET'),v:T,s:''});
   }
+  if(S.pr||S.pb)a.push({key:'ps',l:L('জুটি','P’SHIP'),v:S.pr||0,s:L('বল '+(S.pb||0),'BALL '+(S.pb||0)),n:1});
   return a.filter(x=>A[x.key]!==0);
 }
 function fcPaint(){
@@ -2286,7 +2286,7 @@ function bigFx(e,t){
 
 /* Animation options: 0 = off, missing = on */
 let ANI={},ANId={};try{ANI=JSON.parse(localStorage.getItem('ani'))||{}}catch(e){}
-const ANL=[['স্কোর বার বক্স / Score bar box',[['need','NEED'],['crr','CRR'],['rrr','RRR'],['proj','Projection'],['tgt','Target']]],['অ্যানিমেশন / Animation',[['f4','4'],['f6','6'],['w','Wicket'],['nb','No Ball'],['wd','Wide'],['bye','Bye / Leg Bye']]]];
+const ANL=[['স্কোর বার বক্স / Score bar box',[['need','NEED'],['crr','CRR'],['rrr','RRR'],['proj','Projection'],['tgt','Target'],['ps','Partnership']]],['অ্যানিমেশন / Animation',[['f4','4'],['f6','6'],['w','Wicket'],['nb','No Ball'],['wd','Wide'],['bye','Bye / Leg Bye']]]];
 function aniOpen(){
   let m=$('anim-opt');if(!m){m=document.createElement('div');m.id='anim-opt';document.body.appendChild(m);m.onclick=e=>{if(e.target===m||e.target.dataset.x)m.style.display='none';const k=e.target.dataset.k;if(k)aniToggle(k)}}
   m.style.display='flex';aniDraw();
