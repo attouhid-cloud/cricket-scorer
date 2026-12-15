@@ -3227,9 +3227,9 @@ function fxp(){
   let r=null;
   if(FXW.m=='cur'){if(S&&!S.fin&&S.t&&S.t.length>1){const o=origT(S);r={n:0,a:o[0],b:o[1],h:1,wn:'',p:''}}else r=c.r.find(x=>x.p)||c.r.find(x=>x.h&&!x.wn)}
   else r=c.r.find(x=>x.n==FXW.i&&!x.wn&&!x.p);
-  return r?{t:c.t,s:c.s,r:[r],one:1}:c;
+  return r?{t:c.t,s:c.s,r:[r],one:1,k:FXW.m=='cur'?'now':'next'}:c;
 }
-function cleanFX(o){return{one:!!o.one,t:Sx(o.t).slice(0,60),s:Sx(o.s).slice(0,60),r:(o.r||[]).slice(0,8).map(x=>({n:N(x.n),a:Sx(x.a).slice(0,40),b:Sx(x.b).slice(0,40),h:!!x.h,wn:['a','b','t'].includes(x.wn)?x.wn:'',p:Sx(x.p).slice(0,40)}))}}
+function cleanFX(o){return{one:!!o.one,k:o.k=='now'?'now':(o.k=='next'?'next':''),t:Sx(o.t).slice(0,60),s:Sx(o.s).slice(0,60),r:(o.r||[]).slice(0,8).map(x=>({n:N(x.n),a:Sx(x.a).slice(0,40),b:Sx(x.b).slice(0,40),h:!!x.h,wn:['a','b','t'].includes(x.wn)?x.wn:'',p:Sx(x.p).slice(0,40)}))}}
 function renderFx(){
   const d=$('fxd'),c=OVM?FXd:fxp(),hid=OVM?PCd:pcOn();
   setPanel(d,!!c&&!hid);
@@ -3238,7 +3238,7 @@ function renderFx(){
   if(!c)return;
   const W='<i class="fxw">W</i>';
   const t1='<span>'+esc(c.t)+'</span>'+(c.s?'<small>'+esc(c.s)+'</small>':'');
-  const t2=c.one&&c.r.length?c.r.map((x,ix)=>'<div class="fxd-row one hl" style="--i:'+ix+'"><div class="fxd-one"><span class="tm">'+esc(x.a)+'</span><i class="vs">VS</i><span class="tm">'+esc(x.b)+'</span>'+(x.p?'<em class="fxd-p live">'+esc(x.p)+'</em>':'')+'</div></div>').join(''):c.r.length?c.r.map((x,ix)=>'<div class="fxd-row'+(x.h?' hl':'')+'" style="--i:'+ix+'"><div class="fxd-n"><b>'+x.n+'</b></div><div class="fxd-x'+((x.p||x.wn=='t')?' hasp':'')+'"><div class="tA">'+(x.wn=='a'?W:'')+'<span class="tm">'+esc(x.a)+'</span></div><i class="vs">VS</i><div class="tB"><span class="tm">'+esc(x.b)+'</span>'+(x.wn=='b'?W:'')+'</div>'+(x.p?'<em class="fxd-p live">'+esc(x.p)+'</em>':'')+(x.wn=='t'?'<em class="fxd-p win">'+L('টাই','Tie')+'</em>':'')+'</div></div>').join(''):'<div class="fxd-row"><div class="fxd-x" style="display:flex;justify-content:center"><span class="tm">'+L('কোনো ম্যাচ নেই','No matches')+'</span></div></div>';
+  const t2=c.one&&c.r.length?c.r.map((x,ix)=>'<div class="fxd-row one hl" style="--i:'+ix+'"><div class="fxd-one"><span class="fxo-k '+(c.k=='now'?'now':'next')+'"><i></i>'+(c.k=='now'?'NOW':'NEXT MATCH')+'</span><span class="tm a">'+esc(x.a)+'</span><span class="fxo-vs"><u></u><i class="vs">VS</i><u></u></span><span class="tm b">'+esc(x.b)+'</span>'+(x.p?'<em class="fxd-p live">'+esc(x.p)+'</em>':'')+'</div></div>').join(''):c.r.length?c.r.map((x,ix)=>'<div class="fxd-row'+(x.h?' hl':'')+'" style="--i:'+ix+'"><div class="fxd-n"><b>'+x.n+'</b></div><div class="fxd-x'+((x.p||x.wn=='t')?' hasp':'')+'"><div class="tA">'+(x.wn=='a'?W:'')+'<span class="tm">'+esc(x.a)+'</span></div><i class="vs">VS</i><div class="tB"><span class="tm">'+esc(x.b)+'</span>'+(x.wn=='b'?W:'')+'</div>'+(x.p?'<em class="fxd-p live">'+esc(x.p)+'</em>':'')+(x.wn=='t'?'<em class="fxd-p win">'+L('টাই','Tie')+'</em>':'')+'</div></div>').join(''):'<div class="fxd-row"><div class="fxd-x" style="display:flex;justify-content:center"><span class="tm">'+L('কোনো ম্যাচ নেই','No matches')+'</span></div></div>';
   const key=t1+t2+innerHeight+'|'+(d.classList.contains('on')?1:0)+'|'+PZ.fx;
   if(d._k!==key){rowSync(d);$('fxdt').innerHTML=t1;$('fxdr').innerHTML=t2;d._k=key;fitBoard(d,.94,1,0,2.4,PZ.fx);fitRows(d)}
 }
@@ -4905,15 +4905,34 @@ body.sbs2 #bc{display:none}
 .fxd-row.one{display:block}
 .fxd-one{display:flex;flex-direction:column;align-items:center;gap:.2em;width:100%;text-align:center;font-weight:800;font-size:1.5em;line-height:1.15}
 .fxd-one .vs{font-size:.6em;opacity:.85}
-/* single next match: plain team names, no box / background / title */
+/* single match (Now / Next Match): international broadcast style, coloured bars */
 #fxd.one .fxd-t{display:none}
 #fxd.one .fxd-b{background:none;border:0;box-shadow:none;padding:0;overflow:visible;max-height:none;border-radius:0}
 #fxd.one #fxdr{gap:0}
 #fxd.one .fxd-row.one{display:block;height:auto;background:none;box-shadow:none}
-#fxd.one .fxd-one{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.15em;width:100%;text-align:center;line-height:1.1;font-style:normal}
-#fxd.one .fxd-one .tm{display:block;max-width:100%;background:none;box-shadow:none;border:0;padding:0;border-radius:0;color:#fff;font-size:3.1em;font-weight:900;font-style:normal;text-transform:uppercase;letter-spacing:.02em;white-space:normal;overflow:visible;text-overflow:clip;text-shadow:0 .05em .18em rgba(0,0,0,.85),0 0 .4em rgba(0,0,0,.55)}
-#fxd.one .fxd-one .vs{width:auto;height:auto;margin:0;background:none;border:0;box-shadow:none;border-radius:0;color:#fff;font-size:1.3em;font-weight:800;font-style:normal;letter-spacing:.2em;opacity:.9;text-shadow:0 .05em .18em rgba(0,0,0,.85)}
-#fxd.one .fxd-one .fxd-p{position:static;transform:none;background:none;border:0;padding:0;margin-top:.4em;color:#fff;font-size:.8em;text-shadow:0 .05em .18em rgba(0,0,0,.85)}
+#fxd.one .fxd-one{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.22em;width:100%;text-align:center;line-height:1.1;font-style:normal;filter:drop-shadow(0 .3em .55em rgba(0,0,0,.55))}
+#fxd.one .fxo-k{display:inline-flex;align-items:center;gap:.55em;padding:.3em 1.5em .3em 1.3em;margin-bottom:.35em;font-size:1em;font-weight:900;letter-spacing:.32em;line-height:1;text-shadow:none;clip-path:polygon(6% 0,100% 0,94% 100%,0 100%);animation:fxoK .55s cubic-bezier(.2,.9,.3,1.2) both}
+#fxd.one .fxo-k i{width:.6em;height:.6em;border-radius:50%;background:#fff;flex:none}
+#fxd.one .fxo-k.now{background:linear-gradient(180deg,#ff4452,#c80f22);color:#fff}
+#fxd.one .fxo-k.now i{animation:fxoDot 1.1s ease-in-out infinite}
+#fxd.one .fxo-k.next{background:linear-gradient(180deg,#fff,#d9dde8);color:#0a1a48}
+#fxd.one .fxo-k.next i{display:none}
+#fxd.one .fxd-one .tm{position:relative;display:block;width:100%;max-width:100%;margin:0;padding:.3em 1.6em;border:0;box-shadow:none;font-size:2.5em;font-weight:900;font-style:italic;text-transform:uppercase;letter-spacing:.06em;line-height:1.1;white-space:normal;overflow:hidden;text-overflow:clip;color:#fff;-webkit-text-fill-color:#fff;filter:none;text-shadow:0 .05em .12em rgba(0,0,0,.45)}
+#fxd.one .fxd-one .tm.a{background:linear-gradient(180deg,rgba(255,255,255,.22),transparent 52%),linear-gradient(90deg,#ffd21f 0 .35em,transparent .35em),linear-gradient(100deg,#08205f,#1c52e0 55%,#0b2a7a);clip-path:polygon(3% 0,100% 0,97% 100%,0 100%);animation:fxoL .6s cubic-bezier(.2,.9,.3,1) .12s both}
+#fxd.one .fxd-one .tm.b{background:linear-gradient(180deg,rgba(255,255,255,.22),transparent 52%),linear-gradient(270deg,#ffd21f 0 .35em,transparent .35em),linear-gradient(260deg,#7a0c25,#e0284a 55%,#8e1030);clip-path:polygon(0 0,97% 0,100% 100%,3% 100%);animation:fxoR .6s cubic-bezier(.2,.9,.3,1) .3s both}
+#fxd.one .fxd-one .tm::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 42%,rgba(255,255,255,.38) 50%,transparent 58%) 130% 0/260% 100% no-repeat;animation:fxoSweep 4s ease-in-out 1.2s infinite;pointer-events:none}
+#fxd.one .fxd-one .tm.b::after{animation-delay:2.2s}
+#fxd.one .fxo-vs{position:relative;z-index:3;display:flex;align-items:center;justify-content:center;width:auto;height:0;margin:0}
+#fxd.one .fxo-vs u{display:none}
+#fxd.one .fxd-one .vs{flex:none;display:flex;align-items:center;justify-content:center;width:2.5em;height:2.5em;margin:0;border-radius:50%;background:#fff;border:.14em solid #ffd21f;box-shadow:0 .12em .4em rgba(0,0,0,.6);color:#0a1a48;font-size:1.1em;font-weight:900;font-style:italic;letter-spacing:0;text-shadow:none;opacity:1;animation:fxoV .55s cubic-bezier(.2,.9,.3,1.3) .22s both}
+#fxd.one .fxd-one .fxd-p{position:static;transform:none;background:none;border:0;padding:0;margin-top:.5em;color:#fff;font-size:.8em;text-shadow:0 .05em .18em rgba(0,0,0,.85)}
+@keyframes fxoK{from{opacity:0;transform:translateY(-70%) scale(.8)}to{opacity:1;transform:none}}
+@keyframes fxoL{from{opacity:0;transform:translateX(-60%)}to{opacity:1;transform:none}}
+@keyframes fxoR{from{opacity:0;transform:translateX(60%)}to{opacity:1;transform:none}}
+@keyframes fxoV{from{opacity:0;transform:scale(.2) rotate(-90deg)}to{opacity:1;transform:none}}
+@keyframes fxoDot{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.25;transform:scale(.7)}}
+@keyframes fxoSweep{0%,55%{background-position:130% 0}100%{background-position:-40% 0}}
+@media (prefers-reduced-motion:reduce){#fxd.one .fxo-k,#fxd.one .fxo-k i,#fxd.one .tm,#fxd.one .tm::after,#fxd.one .vs{animation:none!important}}
 </style>
 </body>
 </html>
