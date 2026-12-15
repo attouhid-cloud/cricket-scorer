@@ -919,6 +919,17 @@ body.pro:not(.ovm) #toast{top:auto;height:auto;width:max-content;max-width:calc(
 .lc-z input[type=range]{flex:1;padding:0;accent-color:#ffd400}
 .lc-note{font-size:12px;color:var(--mut);line-height:1.5}
 </style>
+<style id="row-anim">
+/* score boards on the stream: rows come in one by one, leave one by one (bottom row first) */
+@keyframes rowIn{from{opacity:0;transform:translateX(-3.2em)}to{opacity:1;transform:none}}
+@keyframes rowOut{from{opacity:1;transform:none}to{opacity:0;transform:translateY(2.4em)}}
+#ov:not(.inline) #lsc.rowin .sm-th,#ov:not(.inline) #lsc.rowin .sm-hd,#ov:not(.inline) #lsc.rowin .sm-r,#ov:not(.inline) #lsc.rowin .sm-res,
+#ov:not(.inline) #fxd.rowin .fxd-row{animation:rowIn .38s cubic-bezier(.2,.9,.3,1) both;animation-delay:calc(.18s + var(--i,0)*.075s - var(--e,0)*1ms)}
+#ov:not(.inline) #lsc.on.out .sm-th,#ov:not(.inline) #lsc.on.out .sm-hd,#ov:not(.inline) #lsc.on.out .sm-r,#ov:not(.inline) #lsc.on.out .sm-res,
+#ov:not(.inline) #fxd.on.out .fxd-row{animation:rowOut .26s ease-in both;animation-delay:calc((var(--n,1) - 1 - var(--i,0))*.045s)}
+/* the panel itself fades only after the last row has gone */
+#ov:not(.inline) #lsc.on.out,#ov:not(.inline) #fxd.on.out{animation-delay:var(--od,0ms)}
+</style>
 </head>
 <body data-tab="score">
 <script>document.body.classList.add('pro')</script>
@@ -2141,8 +2152,8 @@ function render(){
    [0,1].forEach(k=>{const i=od[k],x=S.bat[i],on=(i==st);$('oB'+k).textContent=x.n+(on?'*':'');$('oR'+k).innerHTML=x.r+' <small>('+x.b+')</small>';$('bb'+k).classList.toggle('s',on)})}
   $('oBw').textContent=S.bn;
   $('oCl').textContent=S.inn==1?L('টার্গেট','Target'):'CRR';$('oCr').textContent=(S.inn==1&&S.first)?S.first.runs+1:rr;
-  {const ls=$('lsc');const scl0=OVM?SCL:scPick(inns(S)),want=!!S.showSC&&scl0.length>0&&!koCh()&&!(OVM?(CBd||PCd||FXd):(CB.on||pcOn()||FXSHOW));if(want&&!scWas)scStart=Date.now();scWas=want;scIx=scl0.length>1?Math.floor((Date.now()-scStart)/5000)%scl0.length:0;const scl=scl0.length>1?[scl0[scIx]]:scl0;setPanel(ls,want);
-   if(S.showSC){const r=OVM?SCRES:(S.fin?result():'');{const h=sumHTML(scl,r),k=h+innerHeight+'|'+(ls.classList.contains('on')?1:0)+'|'+PZ.sc;if(ls._k!==k){ls.innerHTML=h;ls._k=k;fitSum(ls)}}}}
+  {const ls=$('lsc');const scl0=OVM?SCL:scPick(inns(S)),want=!!S.showSC&&scl0.length>0&&!koCh()&&!(OVM?(CBd||PCd||FXd):(CB.on||pcOn()||FXSHOW));if(want&&!scWas)scStart=Date.now();scWas=want;scIx=scl0.length>1?Math.floor((Date.now()-scStart)/5000)%scl0.length:0;const scl=scl0.length>1?[scl0[scIx]]:scl0;setPanel(ls,want);rowTrig(ls,want,scIx,()=>sumCount(scl,OVM?SCRES:(S.fin?result():'')));
+   if(S.showSC){const r=OVM?SCRES:(S.fin?result():'');{const h=sumHTML(scl,r),k=h+innerHeight+'|'+(ls.classList.contains('on')?1:0)+'|'+PZ.sc;if(ls._k!==k){rowSync(ls);ls.innerHTML=h;ls._k=k;fitSum(ls)}}}}
   tileTxt($('lsb'),!!S.showSC);$('oPs').textContent=(S.pr||S.pb)?L('পার্টনারশিপ ','Partnership ')+(S.pr||0)+' ('+(S.pb||0)+')':'';
   $('oCh').innerHTML=S.tb.slice(-16).map(x=>'<div class="c">'+(x.l==='0'?'&bull;':esc(x.l))+'</div>').join('');
   let r='';
@@ -2447,12 +2458,27 @@ function sumHTML(list,res){
   const hd='<div class="sm-hd"><i></i><span></span><span>'+L('','R')+'</span><span>'+L('','B')+'</span><span>4s</span><span>6s</span><span>SR</span></div>';
   const cols=list.map(c=>{
     const bats=ordBats(c),n=Math.max(11,bats.length),slots=bats.concat(Array(n-bats.length).fill(null));
-    const row=(x,i)=>x?'<div class="sm-r'+(x.no?' hl':'')+'"><i class="sm-n">'+(i+1)+'</i><span class="sm-nm">'+esc(x.n)+'</span><b class="sm-v">'+x.r+(x.no?'*':'')+'</b><span>'+x.b+'</span><span>'+(x.f||0)+'</span><span>'+(x.s||0)+'</span><span>'+(x.b?Math.round(x.r*100/x.b):0)+'</span></div>':'<div class="sm-r e"><i class="sm-n"></i><span class="sm-nm"></span><b class="sm-v"></b><span></span><span></span><span></span><span></span></div>';
+    const row=(x,i)=>x?'<div class="sm-r'+(x.no?' hl':'')+'" style="--i:'+(i+1)+'"><i class="sm-n">'+(i+1)+'</i><span class="sm-nm">'+esc(x.n)+'</span><b class="sm-v">'+x.r+(x.no?'*':'')+'</b><span>'+x.b+'</span><span>'+(x.f||0)+'</span><span>'+(x.s||0)+'</span><span>'+(x.b?Math.round(x.r*100/x.b):0)+'</span></div>':'<div class="sm-r e" style="--i:'+(i+1)+'"><i class="sm-n"></i><span class="sm-nm"></span><b class="sm-v"></b><span></span><span></span><span></span><span></span></div>';
     const half=Math.ceil(n/2);
     const parts=[slots.slice(0,half),slots.slice(half)].map((a,k)=>a.length?'<div class="sm-s">'+hd+a.map((x,i)=>row(x,i+k*half)).join('')+'</div>':'').join('');
     return '<div class="sm-c"><div class="sm-th"><span>'+esc(c.team)+'</span><b>'+c.runs+'/'+c.w+' <small>('+ovs(c.balls)+')</small></b></div><div class="sm-2">'+parts+'</div></div>';
   }).join('');
-  return '<div class="sm-t"><span class="fx-st fx-l"></span><div class="fx-tab"><span>'+L(' ','Match Summary')+'</span></div><span class="fx-st fx-r"></span></div><div class="sm-b">'+cols+'</div>'+(res?'<div class="sm-res">'+esc(res)+'</div>':'');
+  return '<div class="sm-t"><span class="fx-st fx-l"></span><div class="fx-tab"><span>'+L(' ','Match Summary')+'</span></div><span class="fx-st fx-r"></span></div><div class="sm-b">'+cols+'</div>'+(res?'<div class="sm-res" style="--i:'+(sumCount(list,'')+0)+'">'+esc(res)+'</div>':'');
+}
+// number of items that come in one by one: header + every player row + result line
+function sumCount(list,res){return 1+Math.max.apply(null,[11].concat(list.map(c=>ordBats(c).length)))+(res?1:0)}
+// ---- boards: rows come in one by one and go out one by one (bottom first), like the app's own score boards ----
+function rowIn(el,n){
+  el._rs=Date.now();el.style.setProperty('--n',n);el.style.setProperty('--e','0');
+  el.classList.remove('rowin');void el.offsetWidth;el.classList.add('rowin');
+  clearTimeout(el._ri);el._ri=setTimeout(()=>el.classList.remove('rowin'),180+n*75+520);
+}
+// the content is replaced while the rows are still coming in: carry on from the same moment (no restart)
+function rowSync(el){if(el.classList.contains('rowin'))el.style.setProperty('--e',String(Date.now()-(el._rs||Date.now())))}
+function rowTrig(el,want,ix,cnt){
+  if(!want){el._sh=0;return}
+  const n=cnt();el.style.setProperty('--n',n);
+  if(!el._sh||el._ix!==ix){el._sh=1;el._ix=ix;rowIn(el,n)}
 }
 
 const anyBoard=()=>{let k=false,h=false;try{k=!!kop()}catch(e){}try{h=!!hlp()}catch(e){}return !!(S&&(S.showSC||S.pa))||CB.on||FXSHOW||PC.on||k||h};
@@ -2735,7 +2761,12 @@ function setPanel(el,on){
   const was=el.classList.contains('on');
   if(on&&!was){clearTimeout(el._t);el.classList.remove('out');el.classList.add('on')}
   else if(on&&el.classList.contains('out')){clearTimeout(el._t);el.classList.remove('out')}
-  else if(!on&&was&&!el.classList.contains('out')){el.classList.add('out');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on','out'),450)}
+  else if(!on&&was&&!el.classList.contains('out')){
+    // boards with rows: the rows leave one by one (bottom first), then the panel fades; other panels as before
+    const n=+(el.style.getPropertyValue('--n')||0),R=n?(n-1)*45+260:0,D=Math.max(0,R-150);
+    el.style.setProperty('--od',D+'ms');
+    el.classList.add('out');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on','out'),Math.max(450,D+450));
+  }
 }
 function renderCB(){
   const d=$('cbd'),c=OVM?CBd:(CB.on?CB:null);
@@ -3044,12 +3075,13 @@ function cleanFX(o){return{t:Sx(o.t).slice(0,60),s:Sx(o.s).slice(0,60),r:(o.r||[
 function renderFx(){
   const d=$('fxd'),c=OVM?FXd:fxp(),hid=OVM?PCd:pcOn();
   setPanel(d,!!c&&!hid);
+  rowTrig(d,!!c&&!hid,0,()=>Math.max(1,c.r.length));
   if(!c)return;
   const W='<i class="fxw">W</i>';
   const t1='<span>'+esc(c.t)+'</span>'+(c.s?'<small>'+esc(c.s)+'</small>':'');
-  const t2=c.r.length?c.r.map(x=>'<div class="fxd-row'+(x.h?' hl':'')+'"><div class="fxd-n"><b>'+x.n+'</b></div><div class="fxd-x'+((x.p||x.wn=='t')?' hasp':'')+'"><div class="tA">'+(x.wn=='a'?W:'')+'<span class="tm">'+esc(x.a)+'</span></div><i class="vs">VS</i><div class="tB"><span class="tm">'+esc(x.b)+'</span>'+(x.wn=='b'?W:'')+'</div>'+(x.p?'<em class="fxd-p live">'+esc(x.p)+'</em>':'')+(x.wn=='t'?'<em class="fxd-p win">'+L('টাই','Tie')+'</em>':'')+'</div></div>').join(''):'<div class="fxd-row"><div class="fxd-x" style="display:flex;justify-content:center"><span class="tm">'+L('কোনো ম্যাচ নেই','No matches')+'</span></div></div>';
+  const t2=c.r.length?c.r.map((x,ix)=>'<div class="fxd-row'+(x.h?' hl':'')+'" style="--i:'+ix+'"><div class="fxd-n"><b>'+x.n+'</b></div><div class="fxd-x'+((x.p||x.wn=='t')?' hasp':'')+'"><div class="tA">'+(x.wn=='a'?W:'')+'<span class="tm">'+esc(x.a)+'</span></div><i class="vs">VS</i><div class="tB"><span class="tm">'+esc(x.b)+'</span>'+(x.wn=='b'?W:'')+'</div>'+(x.p?'<em class="fxd-p live">'+esc(x.p)+'</em>':'')+(x.wn=='t'?'<em class="fxd-p win">'+L('টাই','Tie')+'</em>':'')+'</div></div>').join(''):'<div class="fxd-row"><div class="fxd-x" style="display:flex;justify-content:center"><span class="tm">'+L('কোনো ম্যাচ নেই','No matches')+'</span></div></div>';
   const key=t1+t2+innerHeight+'|'+(d.classList.contains('on')?1:0)+'|'+PZ.fx;
-  if(d._k!==key){$('fxdt').innerHTML=t1;$('fxdr').innerHTML=t2;d._k=key;fitBoard(d,.94,1,0,2.4,PZ.fx);fitRows(d)}
+  if(d._k!==key){rowSync(d);$('fxdt').innerHTML=t1;$('fxdr').innerHTML=t2;d._k=key;fitBoard(d,.94,1,0,2.4,PZ.fx);fitRows(d)}
 }
 function toggleFX(){
   FXSHOW=!FXSHOW;try{localStorage.setItem('fxs',FXSHOW?'1':'0')}catch(e){}
