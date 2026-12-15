@@ -2073,9 +2073,28 @@ function saveName(id){
   if(!PL.some(p=>p.n==v)){PL.push({n:v,img:''});storePL()}
   rosUI();save();render();toast('💾 '+v+' – '+L('সেভ হয়েছে','saved'));
 }
+/* a team was renamed in the match edit form: keep tournament teams, history, fixtures and team list in step */
+function teamRenameSync(o,n){
+  const map={};o.forEach((x,i)=>{if(x&&n[i]&&x!==n[i])map[x]=n[i]});
+  const keys=Object.keys(map);if(!keys.length)return;
+  const rn=x=>Object.prototype.hasOwnProperty.call(map,x)?map[x]:x;
+  const tid=(S&&S.ko?S.ko.split(':')[0]:(S&&S.tn))||'';
+  const t=tid?TN.find(x=>x.id==tid):null;
+  if(t){
+    if(t.ko){koRenameTeams(t,map)}
+    else{
+      t.teams=(t.teams||[]).map(rn).filter((x,i,a)=>a.indexOf(x)==i);
+      n.forEach(x=>{if(x&&!t.teams.includes(x)&&t.teams.length<24)t.teams.push(x)});
+      try{const h=JSON.parse(localStorage.getItem('hist')||'[]');let ch=false;h.forEach(e=>{if(e&&e.m&&e.m.tn==t.id){e.m.t=(e.m.t||[]).map(rn);ch=true}});if(ch)localStorage.setItem('hist',JSON.stringify(h))}catch(x){}
+      let fxc=false;FX.forEach(f=>{if(f.tn==t.id){f.t1=rn(f.t1);f.t2=rn(f.t2);fxc=true}});if(fxc)storeFX();
+      storeTN();
+    }
+  }
+  try{let pc=false;keys.forEach(k=>{const p=PTEAMS.find(x=>x.n==k);if(p&&!PTEAMS.some(x=>x.n.toLowerCase()==map[k].toLowerCase())){p.n=map[k];pc=true}});if(pc)proTeamsSave()}catch(e){}
+}
 function saveEdit(){
   snap();const g=id=>$(id).value,n=id=>+$(id).value||0;
-  S.t=[g('e_t0')||S.t[0],g('e_t1')||S.t[1]];S.ve=g('e_ve');S.tt=g('e_tt');S.sp=g('e_sp');S.spl=g('e_spl').trim().slice(0,30);S.sor=g('e_sor')!='0';S.fhr=g('e_fh')!='0';if(!S.fhr)S.fh=false;
+  const _ot=S.t.slice();S.t=[g('e_t0')||S.t[0],g('e_t1')||S.t[1]];try{teamRenameSync(_ot,S.t)}catch(e){}S.ve=g('e_ve');S.tt=g('e_tt');S.sp=g('e_sp');S.spl=g('e_spl').trim().slice(0,30);S.sor=g('e_sor')!='0';S.fhr=g('e_fh')!='0';if(!S.fhr)S.fh=false;
   {const pl=parseInt(g('e_pl'),10),nbr=parseInt(g('e_nbrun'),10),wdr=parseInt(g('e_wdrun'),10),okp=pl>=2&&pl<=30;
    if(okp)S.pl=pl;
    PRS={sor:g('e_sor')!='0',ve:PRS.ve,tt:PRS.tt,sp:PRS.sp,spl:PRS.spl,pl:okp?pl:PRS.pl,nb:g('e_nb')!='0',nbRe:true,fh:g('e_fh')!='0',nbr:nbr>=0?nbr:1,wd:g('e_wd')!='0',wdRe:g('e_wdre')=='1',wdr:wdr>=0?wdr:1};
@@ -2293,7 +2312,7 @@ function aniOpen(){
   m.style.display='flex';aniDraw();
 }
 function aniDraw(){
-  $('anim-opt').innerHTML='<div><h3>🎞️ Animation</h3>'+ANL.map(g=>'<h4>'+g[0]+'</h4>'+g[1].map(x=>'<p>'+x[1]+'<button data-k="'+x[0]+'" class="'+(aniOn(x[0])?'on':'')+'">'+(aniOn(x[0])?'ON':'OFF')+'</button></p>').join('')).join('')+'<button data-x="1" class="cl">বন্ধ / Close</button></div>';
+  $('anim-opt').innerHTML='<div><h3>Animation</h3>'+ANL.map(g=>'<h4>'+g[0]+'</h4>'+g[1].map(x=>'<p>'+x[1]+'<button data-k="'+x[0]+'" class="'+(aniOn(x[0])?'on':'')+'">'+(aniOn(x[0])?'ON':'OFF')+'</button></p>').join('')).join('')+'<button data-x="1" class="cl">বন্ধ / Close</button></div>';
 }
 function aniToggle(k){
   ANI[k]=aniOn(k)?0:1;try{localStorage.setItem('ani',JSON.stringify(ANI))}catch(e){}
@@ -2317,8 +2336,8 @@ function togglePC(){
   it.push({h:L('বোলার','Bowler')});add(S.bn,'bowl');
   it.push({h:L('এই ইনিংসের আউট প্লেয়ার','Out this innings')});(S.outs||[]).forEach(x=>add(x.n,'bat'));
   it.push({h:L('এই ইনিংসের বোলার','Bowlers this innings')});Object.keys(S.bw||{}).forEach(n=>add(n,'bowl'));
-  it.push({h:' '},{l:'✏️ '+L('নিজে লিখুন (Edit)','Type a name (Edit)'),f:()=>editPC()});
-  pickOpen('⭐ '+L('প্লেয়ার কার্ড','Player card'),it);
+  it.push({h:' '},{l:L('নিজে লিখুন (Edit)','Type a name (Edit)'),f:()=>editPC()});
+  pickOpen(L('প্লেয়ার কার্ড','Player card'),it);
 }
 function pcSet(n,role){
   n=n.replace(/ \*$/,'');PC.n=n.slice(0,40);PC.role=role;PC.on=true;PCX.use=false;try{localStorage.setItem('pcx',JSON.stringify(PCX))}catch(e){}
@@ -2331,7 +2350,7 @@ function toggleSC(){
     if(k&&inns(S).length<=+k[1]){toast('⚠️ '+L('২য় ইনিংস এখনো শুরু হয়নি','2nd innings has not started yet'));return}
     S.scsel=k||'';if(!S.showSC)toggleSC0();else{save();render()}
   };
-  pickOpen('📊 '+L('স্কোরকার্ড','Scorecard'),[
+  pickOpen(L('ম্যাচ সামারি','Match summary'),[
     {l:L('১ম ইনিংস ব্যাটিং','1st Innings Batting'),f:()=>go('i0b')},
     {l:L('১ম ইনিংস বোলিং','1st Innings Bowling'),f:()=>go('i0w')},
     {l:L('২য় ইনিংস ব্যাটিং','2nd Innings Batting'),f:()=>go('i1b')},
@@ -2344,7 +2363,7 @@ function toggleFX(){
   const nx=((fxBase()||{}).r||[]).filter(x=>!x.wn&&!x.p);
   const it=[{l:L('সব ম্যাচ','All matches'),f:()=>go({m:'all'})},{l:L('বর্তমান ম্যাচ','Current match'),f:()=>go({m:'cur'})},{h:L('পরের ম্যাচ (বাছুন)','Next match (select)')}];
   if(nx.length)nx.forEach(x=>it.push({l:x.n+'. '+x.a+'  VS  '+x.b,f:()=>go({m:'next',i:x.n})}));else it.push({h:L('কোনো পরের ম্যাচ নেই','No next match')});
-  pickOpen('🏏 '+L('ম্যাচ লিস্ট','Match list'),it);
+  pickOpen(L('ম্যাচ লিস্ট','Match list'),it);
 }
 
 function playEv(e){
@@ -3206,7 +3225,7 @@ function fxBase(){const o=FXSHOW;FXSHOW=true;try{return fxp0()}finally{FXSHOW=o}
 function fxp(){
   const c=fxp0();if(!c||!c.r||FXW.m=='all')return c;
   let r=null;
-  if(FXW.m=='cur')r=c.r.find(x=>x.p)||c.r.find(x=>x.h&&!x.wn);
+  if(FXW.m=='cur'){if(S&&!S.fin&&S.t&&S.t.length>1){const o=origT(S);r={n:0,a:o[0],b:o[1],h:1,wn:'',p:''}}else r=c.r.find(x=>x.p)||c.r.find(x=>x.h&&!x.wn)}
   else r=c.r.find(x=>x.n==FXW.i&&!x.wn&&!x.p);
   return r?{t:c.t,s:c.s,r:[r],one:1}:c;
 }
@@ -3215,6 +3234,7 @@ function renderFx(){
   const d=$('fxd'),c=OVM?FXd:fxp(),hid=OVM?PCd:pcOn();
   setPanel(d,!!c&&!hid);
   rowTrig(d,!!c&&!hid,0,()=>Math.max(1,c.r.length));
+  d.classList.toggle('one',!!(c&&c.one&&c.r&&c.r.length));
   if(!c)return;
   const W='<i class="fxw">W</i>';
   const t1='<span>'+esc(c.t)+'</span>'+(c.s?'<small>'+esc(c.s)+'</small>':'');
@@ -4864,23 +4884,36 @@ body.sbs2 #bc{display:none}
 #ov:not(.inline) #bc .g5.need .d{font-size:22px;color:#fff;font-weight:800;white-space:nowrap}
 #sb2 .s2x small{font-size:calc(20px*var(--f));font-weight:800;color:#fff}
 #sb2 .s2x small:empty{display:none}
-#anim-opt{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.55)}
-#anim-opt>div{width:min(360px,92vw);max-height:85vh;overflow:auto;background:#fff;color:#111;border-radius:16px;padding:16px}
-#anim-opt h3,#anim-opt h4{margin:6px 0}
-#anim-opt p{display:flex;justify-content:space-between;align-items:center;margin:8px 0;font-weight:600}
-#anim-opt button{min-width:64px;min-height:34px;border:0;border-radius:999px;background:#bbb;color:#fff;font-weight:800}
-#anim-opt button.on{background:#2e7d32}
-#anim-opt button.cl{width:100%;margin-top:8px;background:#0a2266}
+#anim-opt{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.5)}
+#anim-opt>div{width:min(360px,92vw);max-height:80vh;overflow:auto;background:#fff;color:#000;border:1px solid #000;border-radius:14px;padding:18px 16px 14px}
+#anim-opt h3{margin:0 0 6px;padding-bottom:10px;border-bottom:1px solid #000;font-size:16px;font-weight:800;color:#000}
+#anim-opt h4{margin:14px 0 4px;font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:#777}
+#anim-opt p{display:flex;justify-content:space-between;align-items:center;margin:0;padding:9px 0;border-bottom:1px solid #e6e6e6;font-size:15px;font-weight:600;color:#000}
+#anim-opt button{min-width:60px;min-height:32px;border:1px solid #000;border-radius:999px;background:#fff;color:#000;font-size:12px;font-weight:800;box-shadow:none}
+#anim-opt button.on{background:#000;color:#fff}
+#anim-opt button.cl{width:100%;margin-top:14px;min-height:42px;border-radius:10px;background:#000;color:#fff;font-size:14px}
 .bfx.kNB,.bfx.kWD{background:linear-gradient(100deg,#7c2d12,#f59e0b,#7c2d12)}
 .bfx.kB{background:linear-gradient(100deg,#0c4a6e,#0ea5e9,#0c4a6e)}
-#pick-opt{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.55)}
-#pick-opt>div{width:min(380px,92vw);max-height:85vh;overflow:auto;background:#fff;color:#111;border-radius:16px;padding:16px}
-#pick-opt h3,#pick-opt h4{margin:8px 0 4px}
-#pick-opt button{display:block;width:100%;margin:5px 0;padding:11px 12px;border:0;border-radius:10px;background:#eef2ff;color:#111;font-weight:700;text-align:left}
-#pick-opt button.cl{background:#0a2266;color:#fff;text-align:center}
+#pick-opt{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.5)}
+#pick-opt>div{width:min(380px,92vw);max-height:80vh;overflow:auto;-webkit-overflow-scrolling:touch;background:#fff;color:#000;border:1px solid #000;border-radius:14px;padding:18px 16px 14px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#pick-opt h3,#pick-opt h4,#pick-opt button.cl{grid-column:1/-1}
+#pick-opt h3{margin:0 0 2px;padding-bottom:10px;border-bottom:1px solid #000;font-size:16px;font-weight:800;letter-spacing:.2px;color:#000}
+#pick-opt h4{margin:8px 0 0;font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:#777}
+#pick-opt button{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;margin:0;padding:10px 8px;border:1px solid #000;border-radius:10px;background:#fff;color:#000;font-size:14px;font-weight:600;text-align:center;line-height:1.25;word-break:break-word;box-shadow:none}
+#pick-opt button.pk:active{background:#000;color:#fff}
+#pick-opt button.cl{margin-top:6px;min-height:44px;background:#000;color:#fff;font-size:14px;font-weight:700}
 .fxd-row.one{display:block}
 .fxd-one{display:flex;flex-direction:column;align-items:center;gap:.2em;width:100%;text-align:center;font-weight:800;font-size:1.5em;line-height:1.15}
 .fxd-one .vs{font-size:.6em;opacity:.85}
+/* single next match: plain team names, no box / background / title */
+#fxd.one .fxd-t{display:none}
+#fxd.one .fxd-b{background:none;border:0;box-shadow:none;padding:0;overflow:visible;max-height:none;border-radius:0}
+#fxd.one #fxdr{gap:0}
+#fxd.one .fxd-row.one{display:block;height:auto;background:none;box-shadow:none}
+#fxd.one .fxd-one{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.15em;width:100%;text-align:center;line-height:1.1;font-style:normal}
+#fxd.one .fxd-one .tm{display:block;max-width:100%;background:none;box-shadow:none;border:0;padding:0;border-radius:0;color:#fff;font-size:3.1em;font-weight:900;font-style:normal;text-transform:uppercase;letter-spacing:.02em;white-space:normal;overflow:visible;text-overflow:clip;text-shadow:0 .05em .18em rgba(0,0,0,.85),0 0 .4em rgba(0,0,0,.55)}
+#fxd.one .fxd-one .vs{width:auto;height:auto;margin:0;background:none;border:0;box-shadow:none;border-radius:0;color:#fff;font-size:1.3em;font-weight:800;font-style:normal;letter-spacing:.2em;opacity:.9;text-shadow:0 .05em .18em rgba(0,0,0,.85)}
+#fxd.one .fxd-one .fxd-p{position:static;transform:none;background:none;border:0;padding:0;margin-top:.4em;color:#fff;font-size:.8em;text-shadow:0 .05em .18em rgba(0,0,0,.85)}
 </style>
 </body>
 </html>
