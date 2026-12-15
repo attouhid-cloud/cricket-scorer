@@ -2257,7 +2257,7 @@ function fit(){
   const vw=innerWidth,DW=vw>=900?1400:800,k=vw/DW;
   g.classList.toggle('cmp',vw<900);
   g.style.width=DW+'px';g.style.transform='scale('+k+')';
-  w.style.height=(104*k)+'px';ov.style.setProperty('--bh',(104*k)+'px');ov.style.setProperty('--u',k+'px');
+  w.style.height=(142*k)+'px';ov.style.setProperty('--bh',(142*k)+'px');ov.style.setProperty('--u',k+'px');
 }
 
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -4653,6 +4653,32 @@ body.sbs2 #bc{display:none}
 #sb2a.show.ev-w{background:#c40f1d}#sb2a.show.ev-f{background:#0e8f45}#sb2a.show.ev-s{background:#6d28d9}
 #sb2a.show.ev-n,#sb2a.show.ev-wd{background:#d97a12}#sb2a.show.ev-m{background:#f5c518;color:#111}
 @keyframes s2ev{0%{opacity:0;transform:translateY(40%)}12%{opacity:1;transform:none}85%{opacity:1}100%{opacity:0}}
+
+/* ===== bigger score bars: Bar 1 and Bar 2 are the same height (112px), bigger fonts ===== */
+#ov:not(.inline) #bc,#ov:not(.inline) #sb2{margin-top:30px;height:112px}
+#ov:not(.inline) #sb2{--f:1.2}
+#ov:not(.inline) #stg.cmp #sb2{--f:.95}
+#ov:not(.inline) #bc .g1{flex:0 0 370px;width:370px}
+#ov:not(.inline) #bc .g2{flex:0 0 250px;width:250px}
+#ov:not(.inline) #bc .g5{flex:0 0 130px;width:130px}
+#ov:not(.inline) #bc .g6{flex:0 0 300px;width:300px}
+#ov:not(.inline) #bc .emb{height:56px;font-size:30px}
+#ov:not(.inline) #bc .tn{font-size:30px}
+#ov:not(.inline) #bc .inn{font-size:13px}
+#ov:not(.inline) #bc .g1b{font-size:18px}
+#ov:not(.inline) #bc .big{font-size:56px}
+#ov:not(.inline) #bc .g2 small{font-size:21px}
+#ov:not(.inline) #bc .bn{font-size:25px}
+#ov:not(.inline) #bc .bs{font-size:39px}
+#ov:not(.inline) #bc .bs small{font-size:20px}
+#ov:not(.inline) #bc .g5{font-size:19px}
+#ov:not(.inline) #bc .g5 b{font-size:40px}
+#ov:not(.inline) #bc .g5 .d{font-size:15px}
+#ov:not(.inline) #bc .g6a{font-size:22px}
+#ov:not(.inline) #bc .g6 .ch{max-height:66px}
+#ov:not(.inline) #bc .g6 .c{height:32px;line-height:32px;font-size:22px}
+#ov:not(.inline) #stg.cmp #bc .g1{flex-basis:290px;width:290px}
+#ov:not(.inline) #stg.cmp #bc .g2{flex-basis:180px;width:180px}
 </style>
 </body>
 </html>
