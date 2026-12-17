@@ -930,6 +930,23 @@ body.pro:not(.ovm) #toast{top:auto;height:auto;width:max-content;max-width:calc(
 /* the panel itself fades only after the last row has gone */
 #ov:not(.inline) #lsc.on.out,#ov:not(.inline) #fxd.on.out{animation-delay:var(--od,0ms)}
 </style>
+<style>
+/* ===== Match Summary: NEW full screen design ===== */
+#ov #lsc.nw.nw{font-size:clamp(7px,min(1.55vw,3vh),34px)!important;box-sizing:border-box;width:100%!important;max-width:none!important;max-height:none!important;padding:.8em 1.2em!important;margin:0;border:0!important;border-radius:0!important;box-shadow:none!important;background:linear-gradient(180deg,#022d16,#011008)!important;color:#fff}
+#ov:not(.inline) #lsc.nw.nw{position:fixed!important;inset:0!important;height:100%!important;transform:none!important;overflow:hidden;z-index:50}
+.nw .nw-top{display:flex;justify-content:space-between;align-items:center;gap:1em;border-bottom:.15em solid #39ff14;padding-bottom:.4em;margin-bottom:.6em;font-weight:900;font-style:italic}
+.nw .nw-top h2{margin:0;font-size:1.9em;white-space:nowrap}
+.nw .nw-sc{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.2em 1.4em;font-size:1.35em;text-align:right}
+.nw .nw-sc b{color:#ffd21f}
+.nw .nw-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1.2em}
+.nw .nw-cols>div{display:flex;flex-direction:column;gap:.18em;min-width:0}
+.nw .sm-th{justify-content:center}
+.nw .sm-hd,.nw .sm-r{grid-template-columns:2em minmax(0,1fr) 2.8em 2.4em 2em 2em 2.8em}
+.nw .sm-r{height:1.75em}
+.nw .sm-res{text-align:center;margin-top:.5em;font-weight:900;font-size:1.2em}
+#bcw{transition:transform .45s ease,opacity .45s ease}
+#ov:not(.inline) #bcw.scdown{transform:translateY(130%);opacity:0;pointer-events:none}
+</style>
 </head>
 <body data-tab="score">
 <script>document.body.classList.add('pro')</script>
@@ -1164,7 +1181,7 @@ body.pro:not(.ovm) #toast{top:auto;height:auto;width:max-content;max-width:calc(
    <div class="btile"><div class="bth">🏅 Tournament 4-6-W<button class="adjic" onclick="adjPop('tl',true)" aria-label="adjust"><i class="adj"></i></button></div><button id="tlt" onclick="toggleTl()"></button></div>
    <div class="btile"><div class="bth">🖼️ Logo<div style="display:flex;align-items:center;gap:10px"><label class="sw"><input type="checkbox" id="lgb" onchange="toggleLg()"><span></span></label><button class="adjic" onclick="adjPop('lg',true)" aria-label="adjust"><i class="adj"></i></button></div></div></div>
    <div class="btile"><div class="bth">📰 Scrolling Bar</div><button id="hlb" onclick="toggleHL()"></button><button class="ed" onclick="hlPop(true)" aria-label="edit"></button></div>
-   <div class="btile"><div class="bth">📊 Match Summary</div><select id="scm" onchange="setScm(this.value)" style="padding:10px;font-size:14px"><option value="auto">Auto</option><option value="1">1st Innings</option><option value="2">2nd Innings</option><option value="both">Both (5s each)</option></select><div class="dim" style="font-size:12px;line-height:1.3;margin-top:-2px">Auto: 1st inn. at innings break, winner at match end</div><button id="lsb" onclick="toggleSC()"></button><button class="ed" onclick="editSummary()">Edit</button></div>
+   <div class="btile"><div class="bth">📊 Match Summary</div><select id="scd" aria-label="Summary design" onchange="setScd(this.value)" style="padding:10px;font-size:14px"><option value="old">Old</option><option value="new">New</option></select><select id="scm" onchange="setScm(this.value)" style="padding:10px;font-size:14px"><option value="auto">Auto</option><option value="1">1st Innings</option><option value="2">2nd Innings</option><option value="both">Both (5s each)</option></select><div class="dim" style="font-size:12px;line-height:1.3;margin-top:-2px">Auto: 1st inn. at innings break, winner at match end</div><button id="lsb" onclick="toggleSC()"></button><button class="ed" onclick="editSummary()">Edit</button></div>
    <div class="btile"><div class="bth">📅 Match List</div><button id="fxb2" onclick="toggleFX()"></button><button class="ed" onclick="editList()">Edit</button></div>
    <div class="btile"><div class="bth">🧾 Custom Board</div><button id="cbb2" onclick="toggleCB()"></button><button class="ed" onclick="cbPop(true)">Edit</button></div>
    <div class="btile"><div class="bth">⭐ Player Card</div><button id="pcb2" onclick="togglePC()"></button><button class="ed" onclick="editPC()">Edit</button></div>
@@ -2165,6 +2182,7 @@ function winOf(M){
 }
 function render(){
   koUI();renderKO();if(!OVM)koTogUI();renderCB();renderPC();renderTsb();renderTl();renderHL();renderFx();renderVib();renderTop();renderKill();fxUI();try{const _a=$('sPC'),_b=$('sMS'),_c=$('sML');if(_a)_a.classList.toggle('on',!!PC.on);if(_b)_b.classList.toggle('on',!!(S&&S.showSC));if(_c)_c.classList.toggle('on',!!FXSHOW);[['pqPC',!!PC.on],['pqMS',!!(S&&S.showSC)],['pqML',!!FXSHOW]].forEach(x=>{const e=$(x[0]);if(e)e.classList.toggle('on',x[1])})}catch(e){}
+  {const e=$('scd');if(e&&document.activeElement!==e)e.value=SCD}
   {const e=$('scm');if(e&&e.value!==SCM&&document.activeElement!==e)e.value=SCM}
   if(!OVM)syncPanelUI();
   $('lbn').classList.toggle('on',LANG=='bn');$('len').classList.toggle('on',LANG=='en');
@@ -2194,8 +2212,8 @@ function render(){
    [0,1].forEach(k=>{const i=od[k],x=S.bat[i],on=(i==st);$('oB'+k).textContent=x.an?'':x.n+(on?'*':'');$('oR'+k).innerHTML=x.r+' <small>('+x.b+')</small>';$('bb'+k).classList.toggle('s',on)})}
   $('oBw').textContent=S.bnA?'':S.bn;
   FCRR=rr;
-  {const ls=$('lsc');const scl0=OVM?SCL:scSel(inns(S)),want=!!S.showSC&&scl0.length>0&&!koCh()&&!(OVM?(CBd||PCd||FXd):(CB.on||pcOn()||FXSHOW));if(want&&!scWas)scStart=Date.now();scWas=want;scIx=scl0.length>1?Math.floor((Date.now()-scStart)/5000)%scl0.length:0;const scl=scl0.length>1?[scl0[scIx]]:scl0;setPanel(ls,want);rowTrig(ls,want,scIx,()=>sumCount(scl,OVM?SCRES:(S.fin?result():'')));
-   if(S.showSC){const r=OVM?SCRES:(S.fin?result():'');{const h=sumHTML(scl,r),k=h+innerHeight+'|'+(ls.classList.contains('on')?1:0)+'|'+PZ.sc;if(ls._k!==k){rowSync(ls);ls.innerHTML=h;ls._k=k;fitSum(ls)}}}}
+  {const ls=$('lsc');const scl0=OVM?SCL:(scNew()?inns(S).slice(-2):scSel(inns(S))),want=!!S.showSC&&scl0.length>0&&!koCh()&&!(OVM?(CBd||PCd||FXd):(CB.on||pcOn()||FXSHOW));if(want&&!scWas)scStart=Date.now();scWas=want;scIx=scl0.length>1?Math.floor((Date.now()-scStart)/5000)%scl0.length:0;const scl=(!scNew()&&scl0.length>1)?[scl0[scIx]]:scl0;if(want)ls.classList.toggle('nw',scNew());$('bcw').classList.toggle('scdown',want&&scNew());setPanel(ls,want);rowTrig(ls,want,scIx,()=>sumCount(scl,OVM?SCRES:(S.fin?result():'')));
+   if(S.showSC){const r=OVM?SCRES:(S.fin?result():'');{const h=sumHTML(scl,r),k=h+scNew()+innerHeight+'|'+(ls.classList.contains('on')?1:0)+'|'+PZ.sc;if(ls._k!==k){rowSync(ls);ls.innerHTML=h;ls._k=k;fitSum(ls)}}}}
   tileTxt($('lsb'),!!S.showSC);
   {const q=ovHTML('div','c'),ch=$('oCh');if(ch._h!==q.h){ch.innerHTML=q.h;ch._h=q.h}ch.style.setProperty('--n',q.n)}
   let r='';
@@ -2577,6 +2595,7 @@ let scStart=0,scWas=false,scIx=0;
 /* when the summary has 2+ teams to show (Both / tie) it shows one team at a time, 5 sec each */
 setInterval(()=>{try{
   const e=$('lsc');if(!e||!e.classList.contains('on'))return;
+  if(scNew())return;
   const n=(OVM?SCL:(S?scPick(inns(S)):[])).length;
   if(n>1&&Math.floor((Date.now()-scStart)/5000)%n!==scIx){e._k=null;render()}
 }catch(x){}},500);
@@ -2625,6 +2644,7 @@ function fitSum(el){
   try{
     if(!el||!el.classList.contains('on'))return;
     if(!el.offsetWidth){el.style.fontSize='';el._k=null;return}
+    if(el.classList.contains('nw')){el.style.fontSize='';return}
     const B=20;el.style.fontSize=B+'px';
     const bh=parseFloat($('ov').style.getPropertyValue('--bh'))||104;
     const aw=innerWidth*.97,ah=innerHeight-bh-16;
@@ -2633,7 +2653,23 @@ function fitSum(el){
   }catch(e){}
 }
 function ordBats(c){return (c.outs||[]).concat((c.bat||[]).map(x=>Object.assign({},x,{no:1}))).map((x,i)=>Object.assign({},x,{_o:x.ord||i+1})).sort((a,b)=>a._o-b._o)}
+var SCD='old';try{SCD=localStorage.getItem('scd')=='new'?'new':'old'}catch(e){}
+var SCNW=false;
+function setScd(v){SCD=v=='new'?'new':'old';try{localStorage.setItem('scd',SCD)}catch(e){}if(S)save();else push();render()}
+function scNew(){return (OVM?SCNW:SCD=='new')&&!scBowl()}
+function sumNew(list,res){
+  const two=list.slice(-2);
+  if(two.length<2&&S&&S.t){const o=S.t.find(t=>!two.some(c=>c.team==t));if(o)two.push({team:o,none:1})}
+  const hd='<div class="sm-hd"><i></i><span></span><span>R</span><span>B</span><span>4s</span><span>6s</span><span>SR</span></div>';
+  const col=c=>{
+    const b=c.none?[]:ordBats(c),n=Math.max(11,b.length);let r='';
+    for(let i=0;i<n;i++){const x=b[i];r+='<div class="sm-r'+(x?(x.no?' hl':''):' e')+'" style="--i:'+(i+1)+'"><i class="sm-n">'+(i+1)+'</i><span class="sm-nm">'+(x?esc(x.n):'')+'</span><b class="sm-v">'+(x?x.r+(x.no?'*':''):'')+'</b><span>'+(x?x.b:'')+'</span><span>'+(x?(x.f||0):'')+'</span><span>'+(x?(x.s||0):'')+'</span><span>'+(x?(x.b?Math.round(x.r*100/x.b):0):'')+'</span></div>'}
+    return '<div><div class="sm-th"><span>'+esc(c.team)+'</span></div>'+hd+r+'</div>';
+  };
+  return '<div class="nw-top"><h2>MATCH SUMMARY</h2><div class="nw-sc">'+two.map(c=>'<span>'+esc(c.team)+' <b>'+(c.none?'-':c.runs+'/'+c.w)+'</b>'+(c.none?'':' <small>('+ovs(c.balls)+')</small>')+'</span>').join('')+'</div></div><div class="nw-cols">'+two.map(col).join('')+'</div>'+(res?'<div class="sm-res" style="--i:12">'+esc(res)+'</div>':'');
+}
 function sumHTML(list,res){
+  if(scNew())return sumNew(list,res);
   const hd='<div class="sm-hd"><i></i><span></span><span>'+L('','R')+'</span><span>'+L('','B')+'</span><span>4s</span><span>6s</span><span>SR</span></div>';
   const cols=scBowl()?bowlCols(list):list.map(c=>{
     const bats=ordBats(c),n=Math.max(11,bats.length),slots=bats.concat(Array(n-bats.length).fill(null));
@@ -2788,7 +2824,8 @@ function scPack(){
   const one=(c,bw)=>({team:c.team,runs:c.runs,w:c.w,balls:c.balls,outs:c.outs||[],bat:c.bat||[],bws:f(bw)});
   const l=[];(S.arch||[]).forEach(c=>l.push(one(c,c.bw)));if(S.card1)l.push(one(S.card1,S.card1.bw));
   l.push(one({team:S.t[S.inn],runs:S.runs,w:S.w,balls:S.balls,outs:S.outs,bat:S.bat.filter(x=>!x.out)},S.bw));
-  return{inns:scSel(l),res:S.fin?result():'',bowl:!!(S.scsel&&S.scsel[2]=='w')};
+  const nw=SCD=='new'&&!(S.scsel&&S.scsel[2]=='w');
+  return{nw:nw,inns:nw?l.slice(-2):scSel(l),res:S.fin?result():'',bowl:!!(S.scsel&&S.scsel[2]=='w')};
 }
 
 let AU=null;try{AU=JSON.parse(localStorage.getItem('au'))}catch(e){}
@@ -3848,8 +3885,8 @@ function poll(){
     FXd=o&&o.fx?cleanFX(o.fx):null;
     KOd=o&&o.ko?cleanKO(o.ko):null;HDLd=o&&o.hl?cleanHL(o.hl):null;SBARd=!(o&&(o.bar===0||o.bar===false));SBSd=(o&&+o.sbs===2)?2:1;BTHd=(o&&o.bth)||{};applyBth();ANId=(o&&o.ani)||{};TINFOd=!(o&&(o.ti===0||o.ti===false));LGOd=!(o&&(o.lgo===0||o.lgo===false));LGAd=!(o&&(o.lga===0||o.lga===false));LGPd=cleanLGP(o&&o.lgp);TLd=cleanTL(o&&o.ms);
     $('bcw').style.visibility=(o&&o.t)?'visible':'hidden';
-    if(!(o&&o.t)){setPanel($('lsc'),false);if(o&&o.lang)LANG=o.lang=='en'?'en':'bn';renderCB();renderPC();renderFx();renderKO();renderHL()}
-    if(o&&o.t){LANG=o.lang=='en'?'en':'bn';S=unpack(o);SCL=o.sc?(o.sc.inns||[]).slice(0,2).map(c=>({team:Sx(c.team),runs:N(c.runs),w:N(c.w),balls:N(c.balls),outs:(c.outs||[]).map(x=>({n:Sx(x.n),r:N(x.r),b:N(x.b),f:N(x.f),s:N(x.s),ord:N(x.ord),how:Sx(x.how),bw:Sx(x.bw)})),bat:(c.bat||[]).map(x=>({n:Sx(x.n),r:N(x.r),b:N(x.b),f:N(x.f),s:N(x.s),ord:N(x.ord)})),bw:(c.bws||[]).reduce((a,b)=>{a[Sx(b.n)]={r:N(b.r),w:N(b.w),b:N(b.b),m:N(b.m)};return a},{})})):[];SCRES=Sx(o.sc&&o.sc.res);SCBW=!!(o.sc&&o.sc.bowl);render();
+    if(!(o&&o.t)){setPanel($('lsc'),false);$('bcw').classList.remove('scdown');if(o&&o.lang)LANG=o.lang=='en'?'en':'bn';renderCB();renderPC();renderFx();renderKO();renderHL()}
+    if(o&&o.t){LANG=o.lang=='en'?'en':'bn';S=unpack(o);SCL=o.sc?(o.sc.inns||[]).slice(0,2).map(c=>({team:Sx(c.team),runs:N(c.runs),w:N(c.w),balls:N(c.balls),outs:(c.outs||[]).map(x=>({n:Sx(x.n),r:N(x.r),b:N(x.b),f:N(x.f),s:N(x.s),ord:N(x.ord),how:Sx(x.how),bw:Sx(x.bw)})),bat:(c.bat||[]).map(x=>({n:Sx(x.n),r:N(x.r),b:N(x.b),f:N(x.f),s:N(x.s),ord:N(x.ord)})),bw:(c.bws||[]).reduce((a,b)=>{a[Sx(b.n)]={r:N(b.r),w:N(b.w),b:N(b.b),m:N(b.m)};return a},{})})):[];SCRES=Sx(o.sc&&o.sc.res);SCBW=!!(o.sc&&o.sc.bowl);SCNW=!!(o.sc&&o.sc.nw);render();
       if(o.ev){if(lastEv===null)lastEv=o.ev.id;else if(o.ev.id>lastEv){lastEv=o.ev.id;playEv(o.ev)}}else if(lastEv===null)lastEv=0}}).catch(()=>{});
 }
 function storeCfg(){try{localStorage.setItem('cfg',JSON.stringify(CFG))}catch(e){}}
@@ -3889,7 +3926,7 @@ addEventListener('resize',fit);addEventListener('resize',()=>{['lsc','fxd'].forE
 /* ===== cloud backup / restore (phone handoff) =====
    Everything the app keeps in this phone's localStorage is copied to Firebase at /backup/<match code>/ (separate from /matches, so the overlay never downloads it).
    A new phone: open the setup link -> Firebase sign-in -> "load from cloud". Raw strings are stored, so player names with . $ # etc. never break Firebase keys. */
-const BKK=['cs2','pl','tn','fx','hist','ml','pcx','cb','pc','hl','pz','ah','scm','kod','fxs','bar','bars','bth','ti','tl','lgo','lga','lgp','lg','vib','prt','prs'];
+const BKK=['cs2','pl','tn','fx','hist','ml','pcx','cb','pc','hl','pz','ah','scm','scd','kod','fxs','bar','bars','bth','ti','tl','lgo','lga','lgp','lg','vib','prt','prs'];
 let DV='';try{DV=localStorage.getItem('dvid')||'';if(!DV){DV=Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem('dvid',DV)}}catch(e){DV='x'+Date.now()}
 let bkt=null,BKHOLD=false,BKCHK=false,BKBUSY=false,BKLAST={};
 const bkOn=()=>{try{return localStorage.getItem('bkon')==='1'}catch(e){return false}};
@@ -3919,7 +3956,7 @@ function lsReload(){
   const J=(k,d)=>{try{const v=JSON.parse(g(k));return v==null?d:v}catch(e){return d}};
   LANG=g('lg')=='en'?'en':'bn';
   PL=J('pl',[]);if(!Array.isArray(PL))PL=[];ROS=PL.map(p=>p.n).filter(Boolean);
-  SCM=g('scm')||'auto';PZ=cleanPZ(J('pz',null));
+  SCM=g('scm')||'auto';SCD=g('scd')=='new'?'new':'old';PZ=cleanPZ(J('pz',null));
   const a=J('ah',null);AHS=a?{fx:Number(a.fx)||0,pc:Number(a.pc)||0,cb:Number(a.cb)||0,tl:Number(a.tl)||0}:{fx:0,pc:0,cb:0,tl:0};
   CB=Object.assign(CB,J('cb',{}));PC=Object.assign(PC,J('pc',{}));ML=Object.assign(ML,J('ml',{}));PCX=Object.assign(PCX,J('pcx',{}));HDL=Object.assign(HDL,J('hl',{}));
   TN=J('tn',[]);if(!Array.isArray(TN))TN=[];FX=J('fx',[]);if(!Array.isArray(FX))FX=[];
