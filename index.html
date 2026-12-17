@@ -1937,7 +1937,7 @@ function extraRuns(t,n,bat){
     add(n?t+'+'+n:t,t=='NB'?'n':'');if(n%2)S.st^=1;
     if(S.inn==1&&S.runs>S.first.runs)S.done=true;
     if(t=='NB'&&S.fhr!==false)S.fh=true;
-    if(!(t=='Wd'?PRS.wdRe:PRS.nbRe)){S.pb=(S.pb||0)+1;b.b++;legal()}emit(t=='NB'?'NB':'WD');if(t=='NB'&&bat&&(n==4||n==6))msEvent(n==4?'f':'s');
+    if(!(t=='Wd'?PRS.wdRe:PRS.nbRe)){S.pb=(S.pb||0)+1;b.b++;legal()}if((n==4||n==6)&&(OVM?ANId:ANI)['f'+n]!==0){S.ev={k:'R',v:n,id:Date.now(),lb:0};playEv(S.ev)}else emit(t=='NB'?'NB':'WD');if(t=='NB'&&bat&&(n==4||n==6))msEvent(n==4?'f':'s');
   }else{
     const sb=S.bat[S.st],counted=!S.fh;
     S.pr=(S.pr||0)+n;S.runs+=n;add(t+(n>1?n:''),'');
@@ -2190,7 +2190,7 @@ function render(){
   {const ls=$('lsc');const scl0=OVM?SCL:scSel(inns(S)),want=!!S.showSC&&scl0.length>0&&!koCh()&&!(OVM?(CBd||PCd||FXd):(CB.on||pcOn()||FXSHOW));if(want&&!scWas)scStart=Date.now();scWas=want;scIx=scl0.length>1?Math.floor((Date.now()-scStart)/5000)%scl0.length:0;const scl=scl0.length>1?[scl0[scIx]]:scl0;setPanel(ls,want);rowTrig(ls,want,scIx,()=>sumCount(scl,OVM?SCRES:(S.fin?result():'')));
    if(S.showSC){const r=OVM?SCRES:(S.fin?result():'');{const h=sumHTML(scl,r),k=h+innerHeight+'|'+(ls.classList.contains('on')?1:0)+'|'+PZ.sc;if(ls._k!==k){rowSync(ls);ls.innerHTML=h;ls._k=k;fitSum(ls)}}}}
   tileTxt($('lsb'),!!S.showSC);
-  $('oCh').innerHTML=S.tb.slice(-16).map(x=>'<div class="c">'+(x.l==='0'?'&bull;':esc(x.l))+'</div>').join('');
+  {const q=ovHTML('div','c'),ch=$('oCh');if(ch._h!==q.h){ch.innerHTML=q.h;ch._h=q.h}ch.style.setProperty('--n',q.n)}
   let r='';
   if(S.inn==1){
     const T=S.first.runs+1,need=T-S.runs,left=S.ov*6-S.balls;
@@ -2244,6 +2244,16 @@ function fcStep(){
 }
 setTimeout(fcStep,4000);
 
+/* this-over circles: 6 empty circles at start, each ball fills one, wide / no ball adds an extra circle */
+function ovCls(x){const l=String(x.l),c=x.c||'';return c=='x'?'x':/^(Wd|NB)/.test(l)?'xt':(c=='f'||c=='s')?'f':''}
+function ovHTML(tag,cls){
+  const tb=S.tb||[],bl=S.balls%6;let cnt=0;
+  tb.forEach(x=>{if(!/^(Wd|NB)/.test(String(x.l)))cnt++});
+  const e=Math.max(0,Math.min(6-cnt,tb.length&&bl==0?0:6-bl));
+  let h=tb.map(x=>{const l=String(x.l),t=l==='0'?'\u2022':esc(l);return '<'+tag+' class="'+(cls?cls+' ':'')+'o '+ovCls(x)+(l.length>2?' l':'')+'">'+t+'</'+tag+'>'}).join('');
+  for(let i=0;i<e;i++)h+='<'+tag+' class="'+(cls?cls+' ':'')+'o e"></'+tag+'>';
+  return{h:h,n:Math.max(6,tb.length+e)};
+}
 function renderSb2(){
   if(!S||!$('sb2'))return;
   const set=(id,v)=>{const e=$(id);if(e&&e.textContent!==v)e.textContent=v};
@@ -2257,7 +2267,7 @@ function renderSb2(){
   if(done){set('s2W',result());html('s2C','')}
   else{
     set('s2W',S.bnA?'':L('বোলার','Bowler')+': '+S.bn);
-    html('s2C',S.tb.slice(-12).map(x=>{const l=String(x.l),c=x.c||'';return l==='0'?'<i class="d"></i>':'<i class="'+(c=='x'?'x':(c=='f'||c=='s')?'f':'')+'">'+esc(l)+'</i>'}).join(''));
+    {const q=ovHTML('i','');html('s2C',q.h);$('s2C').style.setProperty('--n',q.n)}
     if(S.fh)tag=L('ফ্রি হিট','FREE HIT');
   }
   set('s2N',tag);
@@ -2996,7 +3006,7 @@ function pcData(name,role){
 }
 function cleanPC(o){
   const bt=x=>x?{r:N(x.r),b:N(x.b),f:N(x.f),s:N(x.s),no:!!x.no}:null,bw=x=>x?{o:Sx(x.o).slice(0,6),bl:N(x.bl),m:N(x.m),r:N(x.r),w:N(x.w)}:null;
-  return{n:Sx(o.n).slice(0,40),img:Sx(o.img).slice(0,60000),role:'',bt:bt(o.bt),bw:bw(o.bw),tsc:!!o.tsc,twk:!!o.twk,out:!!o.out,ls:!!o.ls,x:!!o.x,l:Sx(o.l).slice(0,30),v:Sx(o.v).slice(0,12),s:Sx(o.s).slice(0,30)};
+  return{n:Sx(o.n).slice(0,40),img:Sx(o.img).slice(0,60000),role:'',bt:bt(o.bt),bw:bw(o.bw),tsc:!!o.tsc,twk:!!o.twk,out:!!o.out,wt:!!o.wt,ls:!!o.ls,x:!!o.x,l:Sx(o.l).slice(0,30),v:Sx(o.v).slice(0,12),s:Sx(o.s).slice(0,30)};
 }
 let PC={on:false,n:''},PCd=null;try{PC=Object.assign(PC,JSON.parse(localStorage.getItem('pc')))}catch(e){}
 let paT=null,tsT=null;
@@ -3025,7 +3035,7 @@ function togglePCS(){
 function bowlAsk(n){
   const old=$('bwask');if(old)old.remove();
   if(!n||!S)return;
-  const d=Object.assign({},pcData(n,'bowl'),{bt:null,out:false});
+  const d=Object.assign({},pcData(n,'bowl'),{bt:null,out:false,wt:true});
   const p=document.createElement('div');p.id='bwask';
   p.innerHTML='<div><small>'+L('বোলিং কার্ড দেখাবেন?','Show bowling card?')+'</small><b>'+esc(n)+'</b></div><button class="no">Skip</button><button class="yes">Show</button>';
   p.querySelector('.no').onclick=()=>p.remove();
@@ -3070,7 +3080,7 @@ function renderPcLine(c,el){
     const w=c.bw,eco=w.bl?(w.r*6/w.bl).toFixed(2):'0.00';
     cells=cell('OVERS',esc(w.o||'0'))+cell('MAIDENS',w.m||0)+cell('RUNS',w.r)+cell('WICKETS',w.w,'hl')+cell('ECONOMY',eco);
   }else cells=cell('&nbsp;',L('এখনো খেলেনি','Not played yet'));
-  const h='<div class="pln-n">'+(c.out?'<i class="pln-o">OUT</i>':'')+'<span>'+esc(c.n)+'</span></div><div class="pln-s">'+cells+'</div>';
+  const h='<div class="pln-n">'+(c.out?'<i class="pln-o">OUT</i>':c.wt?'<i class="pln-o wt">WICKET TAKER</i>':'')+'<span>'+esc(c.n)+'</span></div><div class="pln-s">'+cells+'</div>';
   if(el._h!==h){el.innerHTML=h;el._h=h}
 }
 function renderPC(){
@@ -3097,8 +3107,8 @@ function renderPC(){
     h='<div class="pcb"><b>'+c.bw.w+'</b><span class="wk">'+L('উইকেট','WKT')+'</span></div><div class="pcs2 sm">'+c.bw.r+' '+L('রান','R')+' · '+c.bw.bl+' '+L('বল','B')+'</div>';
   }else{lab=L('প্লেয়ার','PLAYER');h='<div class="pcs2 sm">'+L('এখনো খেলেনি','Not played yet')+'</div>'}
   const tt=[];if(c.tsc)tt.push(L('সেরা ব্যাটসম্যান','TOP SCORER'));if(c.twk)tt.push(L('সেরা বোলার','TOP WICKET TAKER'));
-  const pt=$('pct');pt.textContent=tt.length?'🏆 '+tt.join(' · '):lab;pt.classList.add('has');
-  const po=$('pco');po.textContent=c.out?'OUT':'';d.classList.toggle('isout',!!c.out);po.classList.toggle('has',!!c.out);
+  const pt=$('pct');pt.textContent=c.out?L('আউট','OUT'):c.wt?L('উইকেট টেকার','WICKET TAKER'):tt.length?'🏆 '+tt.join(' · '):lab;pt.classList.add('has');
+  const po=$('pco');po.textContent='';d.classList.remove('isout');po.classList.remove('has');
   $('pcc').innerHTML=h;$('pcp').innerHTML='';
   fitBoard(d,.9,1,1,0,PZ.pc);
 }
@@ -5078,6 +5088,25 @@ body.sbs2 #bc{display:none}
 #fxd.one.on.out .fxd-one .tm.b{animation:fxoBo .46s cubic-bezier(.55,0,.85,.4) .06s both}
 #fxd.one.on.out .fxd-one .vs{animation:fxoVo .3s ease-in both}
 @media (prefers-reduced-motion:reduce){#fxd.one .fxo-k,#fxd.one .tm,#fxd.one .vs{animation:none!important}}
+
+/* this-over circles (score bar 1 + score bar 2) */
+#sb2 .s2c{container-type:inline-size;width:100%;--n:6;gap:calc(7px*var(--f))}
+#sb2 .s2c i.o{box-sizing:border-box;flex:0 0 auto;width:min(calc(38px*var(--f)),calc((100% - (var(--n) - 1)*7px*var(--f))/var(--n)));height:auto;aspect-ratio:1;min-width:0;margin:0;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center;line-height:1;font-size:calc(22px*var(--f));font-size:min(calc(25px*var(--f)),calc(55cqw/var(--n)));font-weight:700;background:#fff;color:#0b1230;border:0}
+#sb2 .s2c i.o.l{font-size:calc(14px*var(--f));font-size:min(calc(15px*var(--f)),calc(32cqw/var(--n)))}
+#sb2 .s2c i.o.f{background:#1e88ff;color:#fff}
+#sb2 .s2c i.o.x{background:#e11d1d;color:#fff}
+#sb2 .s2c i.o.xt{background:#f5a623;color:#2b1a00}
+#sb2 .s2c i.o.e{background:transparent;border:calc(2px*var(--f)) solid rgba(255,255,255,.6)}
+#ov #bc .g6 .ch{container-type:inline-size;width:100%;--n:6;--g:6px;--cs:30px;flex-wrap:nowrap!important;justify-content:center;gap:var(--g)!important;max-height:none!important;overflow:visible!important}
+#ov:not(.inline) #bc .g6 .ch{--cs:32px}
+#ov #bc .g6 .ch .c.o{box-sizing:border-box;flex:0 0 auto;width:min(var(--cs),calc((100% - (var(--n) - 1)*var(--g))/var(--n)));height:auto!important;aspect-ratio:1;min-width:0!important;margin:0;padding:0!important;border-radius:50%;display:flex;align-items:center;justify-content:center;line-height:1!important;font-size:18px!important;font-size:min(20px,calc(55cqw/var(--n)))!important;font-weight:800;background:#1b2447;color:#fff;border:0;text-shadow:none}
+#ov #bc .g6 .ch .c.o.l{font-size:11px!important;font-size:min(12px,calc(32cqw/var(--n)))!important}
+#ov #bc .g6 .ch .c.o.f{background:#1e88ff}
+#ov #bc .g6 .ch .c.o.x{background:#e11d1d}
+#ov #bc .g6 .ch .c.o.xt{background:#f5a623;color:#2b1a00}
+#ov #bc .g6 .ch .c.o.e{background:transparent;border:2px solid rgba(11,18,48,.4)}
+
+.pln-o.wt{background:#0ea56a!important;letter-spacing:.06em}
 </style>
 </body>
 </html>
