@@ -959,6 +959,9 @@ body.pro:not(.ovm) #toast{top:auto;height:auto;width:max-content;max-width:calc(
 #ov:not(.inline) #lsc.nw .nw-top{padding-right:2.6em}
 .nw .sm-nm small{color:inherit!important;opacity:.85!important;padding:0!important;margin:0!important}
 .nw .nw-top small{color:#cfe8cf!important;opacity:1!important}
+.nw .sm-r>.sm-nm{flex-direction:row;align-items:center;justify-content:flex-start;gap:.5em;white-space:nowrap;overflow:hidden}
+.nw .sm-nm .pn{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.nw .sm-nm small{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
 #bcw{transition:transform .45s ease,opacity .45s ease}
 #ov:not(.inline) #bcw.scdown{transform:translateY(130%);opacity:0;pointer-events:none}
 </style>
@@ -2691,7 +2694,7 @@ function sumOne(c,res){
   let r='';
   for(let i=0;i<n;i++){const x=a[i];
     const v=!x?['','','','','']:w?[ovs(x.b||0),x.m||0,x.r||0,x.w||0,x.b?(x.r*6/x.b).toFixed(1):'0.0']:[x.r+(x.no?'*':''),x.b,x.f||0,x.s||0,x.b?Math.round(x.r*100/x.b):0];
-    r+='<div class="sm-r'+(x?(x.no?' hl':''):' e')+'" style="--i:'+(i+1)+'"><i class="sm-n">'+(i+1)+'</i><span class="sm-nm">'+(x?esc(x.n)+(w?'':'<small>'+esc(outTxt(x))+'</small>'):'')+'</span>'+v.map((t,k)=>k==(w?3:0)?'<b class="sm-v">'+t+'</b>':'<span>'+t+'</span>').join('')+'</div>'}
+    r+='<div class="sm-r'+(x?(x.no?' hl':''):' e')+'" style="--i:'+(i+1)+'"><i class="sm-n">'+(i+1)+'</i><span class="sm-nm">'+(x?'<em class="pn">'+esc(x.n)+'</em>'+(w?'':'<small>'+esc(outTxt(x))+'</small>'):'')+'</span>'+v.map((t,k)=>k==(w?3:0)?'<b class="sm-v">'+t+'</b>':'<span>'+t+'</span>').join('')+'</div>'}
   const score=esc(c.team)+' <b>'+c.runs+'/'+c.w+'</b> <small>('+ovs(c.balls)+')</small>';
   return '<div class="nw-top"><h2>'+(w?'BOWLING':'BATTING')+' SUMMARY</h2><div class="nw-sc"><span>'+score+'</span></div></div><div class="nw-cols one"><div><div class="sm-th"><span>'+esc(w?o:c.team)+'</span></div>'+hd+r+'</div></div>'+(res?'<div class="sm-res" style="--i:12">'+esc(res)+'</div>':'');
 }
@@ -2714,7 +2717,7 @@ function sumNew(list,res){
   const hd='<div class="sm-hd"><i></i><span></span><span>R</span><span>B</span><span>4s</span><span>6s</span><span>SR</span></div>';
   const col=c=>{
     const b=c.none?[]:ordBats(c),n=Math.max(11,b.length);let r='';
-    for(let i=0;i<n;i++){const x=b[i];r+='<div class="sm-r'+(x?(x.no?' hl':''):' e')+'" style="--i:'+(i+1)+'"><i class="sm-n">'+(i+1)+'</i><span class="sm-nm">'+(x?esc(x.n)+'<small>'+esc(outTxt(x))+'</small>':'')+'</span><b class="sm-v">'+(x?x.r+(x.no?'*':''):'')+'</b><span>'+(x?x.b:'')+'</span><span>'+(x?(x.f||0):'')+'</span><span>'+(x?(x.s||0):'')+'</span><span>'+(x?(x.b?Math.round(x.r*100/x.b):0):'')+'</span></div>'}
+    for(let i=0;i<n;i++){const x=b[i];r+='<div class="sm-r'+(x?(x.no?' hl':''):' e')+'" style="--i:'+(i+1)+'"><i class="sm-n">'+(i+1)+'</i><span class="sm-nm">'+(x?'<em class="pn">'+esc(x.n)+'</em>'+'<small>'+esc(outTxt(x))+'</small>':'')+'</span><b class="sm-v">'+(x?x.r+(x.no?'*':''):'')+'</b><span>'+(x?x.b:'')+'</span><span>'+(x?(x.f||0):'')+'</span><span>'+(x?(x.s||0):'')+'</span><span>'+(x?(x.b?Math.round(x.r*100/x.b):0):'')+'</span></div>'}
     return '<div><div class="sm-th"><span>'+esc(c.team)+'</span></div>'+hd+r+'</div>';
   };
   return '<div class="nw-top"><h2>MATCH SUMMARY</h2><div class="nw-sc">'+two.map(c=>'<span>'+esc(c.team)+' <b>'+(c.none?'-':c.runs+'/'+c.w)+'</b>'+(c.none?'':' <small>('+ovs(c.balls)+')</small>')+'</span>').join('')+'</div></div><div class="nw-cols">'+two.map(col).join('')+'</div>'+(res?'<div class="sm-res" style="--i:12">'+esc(res)+'</div>':'');
