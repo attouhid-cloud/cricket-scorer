@@ -1990,7 +1990,7 @@ async function fin(){
   if(S.done){S.done=false;S.needBat=false;S.needBowl=false;
     if(S.inn==0)setTimeout(()=>endInn(true),150);
     else if(S.sor&&S.runs==S.first.runs)soAsk();
-    else{saveHist(true);dlg(result(),{alert:1}).then(()=>showCard())}return}
+    else{saveHist(true);dlg(result(),{alert:1}).then(()=>{showCard();sumAsk()})}return}
   if(S.needBat){S.needBat=false;
     const n=await askName('bat');
     S.bat[S.outIdx]={n:(n&&n.trim())||autoBat(),r:0,b:0,ord:(S.outs||[]).length+2,an:(n&&n.trim())?0:1}}
@@ -2015,7 +2015,7 @@ function renameBowler(v){
 async function soAsk(){
   const go=await dlg('🤝 '+L('ম্যাচ টাই! সুপার ওভার শুরু করবেন?','Match tied! Start a Super Over?'));
   if(go){startSO();return}
-  saveHist(true);dlg(result(),{alert:1}).then(()=>showCard());
+  saveHist(true);dlg(result(),{alert:1}).then(()=>{showCard();sumAsk()});
 }
 function startSO(){
   snap();
@@ -2041,7 +2041,7 @@ async function soNames(){
   save();render();
 }
 async function endInn(auto,remote){
-  if(S.inn==1){if(S.sor&&S.runs==S.first.runs){await soAsk();return}saveHist(true);dlg(result(),{alert:1}).then(()=>showCard());return}
+  if(S.inn==1){if(S.sor&&S.runs==S.first.runs){await soAsk();return}saveHist(true);dlg(result(),{alert:1}).then(()=>{showCard();sumAsk()});return}
   {const T=S.runs+1,ov=S.ov,rrr=(T/ov).toFixed(2);
    const msg='🏁 '+L('১ম ইনিংস শেষ','1st innings over')+'\n'+S.t[0]+': '+S.runs+'/'+S.w+' ('+ovs(S.balls)+' '+L('ওভার','ov')+')\n\n🎯 '+L('টার্গেট','Target')+': '+T+' '+L('রান','runs')+'\n⏱ '+S.t[1]+' '+L('লাগবে '+T+' রান '+ov+' ওভারে','needs '+T+' in '+ov+' overs')+'\n📈 RRR: '+rrr+'\n\n'+L('২য় ইনিংস শুরু করবেন?','Start the 2nd innings?');
    const ok=remote?true:await dlg(msg,auto?{alert:1}:{});
@@ -2507,7 +2507,7 @@ async function histResume(id){
   render();toast('▶ '+L('ম্যাচ চালু হয়েছে','Match resumed'));
 }
 function saveHist(fin){
-  if(fin){S.fin=1;S.showSC=true;save();render();try{koRecord(S)}catch(e){}}
+  if(fin){S.fin=1;S.showSC=false;save();render();try{koRecord(S)}catch(e){}}
   try{
     const h=JSON.parse(localStorage.getItem('hist')||'[]');
     const m=JSON.parse(JSON.stringify(S));delete m.ev;
@@ -3030,6 +3030,18 @@ function togglePCS(){
   PCS=PCS==2?1:2;try{localStorage.setItem('pcs',String(PCS))}catch(e){}
   if(S)save();else push();render();
   toast('🎨 '+L('কার্ড স্টাইল: ','Card style: ')+(PCS==2?L('এক লাইন','One-line'):L('ক্লাসিক','Classic')));
+}
+/* match finished: ask first, then show the match summary on live only if chosen */
+function sumAsk(){
+  const old=$('scask');if(old)old.remove();
+  if(!S||!S.fin)return;
+  const p=document.createElement('div');p.id='scask';
+  p.innerHTML='<div><small>'+L('ম্যাচ শেষ','Match finished')+'</small><b>'+L('ম্যাচ সামারি দেখাবেন?','Show Match Summary?')+'</b></div><button class="no">Skip</button><button class="yes">Show</button>';
+  const rm=()=>{clearTimeout(p._t);p.remove()};
+  p.querySelector('.no').onclick=rm;
+  p.querySelector('.yes').onclick=()=>{rm();if(!S||!S.fin)return;clearTimeout(scT);S.showSC=true;CB.on=false;storeCB();PC.on=false;storePC();save();render()};
+  p._t=setTimeout(()=>p.remove(),90000);
+  document.body.appendChild(p);
 }
 /* after a bowler's wicket: small Show / Skip popup for the bowling card */
 function bowlAsk(n){
@@ -5107,6 +5119,11 @@ body.sbs2 #bc{display:none}
 #ov #bc .g6 .ch .c.o.e{background:transparent;border:2px solid rgba(11,18,48,.4)}
 
 .pln-o.wt{background:#0ea56a!important;letter-spacing:.06em}
+
+#scask{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(140px + env(safe-area-inset-bottom,0px));z-index:9001;width:min(360px,94vw);box-sizing:border-box;display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:14px;background:#111a3a;color:#fff;border:1px solid #f5c518;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+#scask div{flex:1;min-width:0}#scask small{display:block;font-size:12px;color:#cdd8ff}#scask b{display:block;font-size:15px}
+#scask button{flex:none;width:auto;min-height:38px;padding:0 14px;border-radius:999px;border:1px solid #fff;background:none;color:#fff;font-weight:800}
+#scask button.yes{background:#f5c518;border-color:#f5c518;color:#111}
 </style>
 </body>
 </html>
